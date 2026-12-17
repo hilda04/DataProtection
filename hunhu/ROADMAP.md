@@ -2,7 +2,7 @@
 
 Work on hunhu-dev-foundation under hunhu/. Keep existing DataProtection stacks and main intact. Use us-east-1, stack hunhu-dev, Amplify d3kunbps9mmt85 / dev. GitHub does not auto-deploy. Publish the static bundle via the private hunhu-dev-builds-d3kunbps9mmt85 bucket builds/site/ prefix and Amplify StartDeployment BUCKET_PREFIX. Restage all files each time because artifacts expire. Check actual AWS usage first. Project ceiling $300 credits and $50 total additional contingency over three months. Budgets only alert.
 
-Current preview is local to the browser. Eight general questions and synthetic retention examples. No verified legal scoring. Use fictional data.
+Guest mode is browser-only. Signed-in workspaces use Cognito and DynamoDB. Eight general questions and synthetic retention examples. No verified legal scoring. Use fictional data.
 
 For each milestone implement, add automated regression tests, deploy to dev, check live behaviour, record commit and results here, disclose blockers. Never store credentials or real customer files here.
 
@@ -11,3 +11,9 @@ For each milestone implement, add automated regression tests, deploy to dev, che
 3. Digital twin and simulation. Derive editable flows from confirmed evidence. Compare before/after scenarios including AI recruitment, transfers and biometrics. Preserve baseline and export draft impact assessment.
 4. Operations. Role-based assignment, due dates, reminders, closure evidence, supplier, incident, rights and retention workflows. Add practitioner workspace and exportable reports.
 5. Release readiness. Test billing in sandbox, admin, privacy controls, backup restore, accessibility, security, open licensing review and cost controls. Document deployment, support, rollback and remaining launch decisions. No live charges or production release without owner approval.
+
+## Phase 1 development checkpoint
+
+Amplify job 4, frontend c902e54, CloudFormation hunhu-accounts-dev (accounts.json, Records parameter from hunhu-dev). One owner per account. Separate local and cloud modes, opt-in import, rename/delete, saved review and action history metadata. Token in session storage, sign in again on expiry. No shared team roles yet.
+
+Passed temporary Cognito password sign-in with email delivery suppressed, Lambda synthetic save/read, second subject isolation, stale write and missing subject denial. Both HTTP routes configured JWT. Run node hunhu/cloud-smoke.cjs hunhu/web/index.html for mocked client regression. Still verify email signup, recovery and cross-browser round trip with a real inbox. Add team membership, audit viewer and session renewal before customer pilots. Development data only.
