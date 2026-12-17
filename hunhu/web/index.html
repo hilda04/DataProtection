@@ -106,7 +106,7 @@ function selectFramework(w){
 const setup='<label>Review type<select name=scope><option value="ZW1">Zimbabwe privacy review</option><option value="quick">Quick check · 8 questions</option></select></label><fieldset><legend>What does this activity involve?</legend>Leave an item checked if unsure. These choices tailor the Zimbabwe review.'+Object.entries(flags).map(([k,v])=>'<label><input type=checkbox checked name=flag value="'+k+'"> '+v+'</label>').join('')+'</fieldset>'
 
 async function tool(op,extra={}){
- const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
+ await renew();const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
  if(!r.ok)throw Error(r.status===403?'No access. Check the owner ID and your verified email.':r.status===429?'Daily analysis allowance reached.':r.status===401?'Sign in again.':'Unable to complete this request. For analysis, try a short UTF-8 text file or single-page PDF.')
  return r.json()
 }
@@ -154,7 +154,7 @@ async function checkFiles(preferred){
  }
  }catch(err){target.textContent=err.message}
 }
-const answers=['Yes','Partly','No','Unsure'],storeKey='hunhu.assess.2',el=s=>document.querySelector(s)
+const answers=['Yes','Partly','No','Unsure','Not applicable'],storeKey='hunhu.assess.2',el=s=>document.querySelector(s)
 const safe=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let reviews=JSON.parse(localStorage.getItem(storeKey)||'[]'),current=0,step=0,screen=0
 const header=el('header').innerHTML,art=document.querySelector('strong').innerHTML
@@ -162,7 +162,7 @@ const landscape=()=>{render();return el('.hero svg').outerHTML}
 page=0
 const scenery=landscape()
 function demo(){el('header').innerHTML='<button onclick="show(0)">← My workspace</button>'+header;go(0)}
-function issue(r){return !!r&&(r.answer!==0||!r.ref)}
+function issue(r){return !!r&&r.answer!==4&&(r.answer!==0||!r.ref)}
 function why(r){return !r?'Unanswered':r.answer===0?r.ref?'Reference recorded':'Evidence needed':answers[r.answer]}
 function todo(i,r){return r.answer===0?'Find and record a reference. Try '+questions[i][3]+'.':questions[i][4]}
 function move(i){step=i;show(1)}
@@ -185,12 +185,12 @@ function show(p){
  else if(p===0)html='<section class=hero>'+scenery+'<div><small>'+title+'</small><h1>'+(next<0?'Review complete':'Your next step')+'</h1><p>'+(next<0?gaps+' areas need follow-up. Review the actions and save a copy.':questions[next][1])+'</p><button class=go onclick="'+(next<0?'show(2)':'move('+next+')')+'">'+(next<0?'See action plan':'Continue review')+' →</button></div></section><section><h2>'+done+' of '+total+' answered · '+gaps+' open actions</h2><div class=bar><i style="width:'+done*100/total+'%"></i></div><p>Progress counts answers, including Unsure. It is not a compliance score.</p>'+questions.map(([t],i)=>'<div class="row item"><b>'+t+'</b><span>'+why(a[i])+'</span><button class=link onclick="move('+i+')">'+(a[i]?'Edit':'Answer')+' →</button></div>').join('')+'</section>'
  else if(p===1){
  let [t,q,h,e]=questions[step],r=a[step]||{}
- html='<small>'+title+' · Question '+(step+1)+' of '+total+'</small><section><h2>'+t+'</h2><h1 style="font-size:26px">'+q+'</h1><p>'+h+'</p><form id=question><div class=choices>'+answers.map((s,i)=>'<label><input type=radio required name=answer value='+i+' '+(r.answer===i?'checked':'')+'> '+s+'</label>').join('')+'</div>'+(token?'<button type=button onclick="checkFiles()">Check evidence</button><div id=reviewFiles></div>':'<p>Sign in to upload evidence and run AI checks.</p>')+'<label>Evidence reference (optional)<input name=ref maxlength=110 value="'+safe(r.ref)+'" placeholder="e.g. Review checklist, section 2"></label><p>Look for '+e+'. A Yes without a reference creates a follow-up action.</p><button class=primary>Save and '+(next<0||done===total-1&&!a[step]?'view plan':'continue')+' →</button> <button type=button onclick="show(0)">Exit without saving</button></form></section>'
+ html='<small>'+title+' · Question '+(step+1)+' of '+total+'</small><section><h2>'+t+'</h2><h1 style="font-size:26px">'+q+'</h1><p>'+h+'</p><form id=question><div class=choices>'+answers.map((s,i)=>'<label><input type=radio required name=answer value='+i+' '+(r.answer===i?'checked':'')+'> '+s+'</label>').join('')+'</div>'+(token?'<button type=button onclick="checkFiles()">Check evidence</button><div id=reviewFiles></div>':'<p>Sign in to upload evidence and run AI checks.</p>')+'<label>Evidence reference or reason for exclusion<input name=ref maxlength=110 value="'+safe(r.ref)+'" placeholder="e.g. Review checklist, section 2"></label><p>Look for '+e+'. A Yes without a reference creates a follow-up action.</p><button class=primary>Save and '+(next<0||done===total-1&&!a[step]?'view plan':'continue')+' →</button> <button type=button onclick="show(0)">Exit without saving</button></form></section>'
  }else{
  let report=p===3
  html='<small>'+title+'</small><h1>'+(report?'Privacy review':'Your action plan')+'</h1><p>'+done+' of '+total+' answered · '+gaps+' actions open · '+(total-done)+' unanswered</p>'
  if(next>=0)html+='<button class=primary onclick="move('+next+')">Finish unanswered questions →</button>'
- if(!report&&!gaps)html+='<section>'+(done===total?'All answers have references. Check that each source supports the answer.':'No actions generated from saved answers yet.')+'</section>'
+ if(!report&&!gaps)html+='<section>'+(done===total?'All items have a reference or exclusion reason. Check that each source supports the answer.':'No actions generated from saved answers yet.')+'</section>'
  questions.forEach(([t,q],i)=>{
  let r=a[i]
  if(!report&&!issue(r))return
@@ -202,12 +202,16 @@ function show(p){
  }
  el('article').innerHTML=html+'<p class=note>Development preview · Saved answers stay in this browser only. Clearing site data removes them. This is a self-assessment. References are not independently verified.</p>'
  if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
+ if(w&&[0,3].includes(p)){
+ const covered=a.filter(r=>r&&r.answer!==4&&r.ref).length,excluded=a.filter(r=>r?.answer===4).length
+ el('article').insertAdjacentHTML('afterbegin','<p class=note>'+covered+' evidence references · '+excluded+' exclusions · '+(total-done)+' unanswered. '+(w.framework==='ZW1'?'ZW1 draft · Additional topics: '+safe(w.flags.map(f=>flags[f]).join(', ')||'none'):'')+'</p>')
+}
  if(p===0)el('article').insertAdjacentHTML('beforeend','<div class=row>'+(w?'<button id=rename>Edit review details</button><button id=remove>Delete review</button>':'')+(token&&local().length?'<button id=copy>Import local reviews ('+local().length+')</button>':'')+'</div>')
  if(el('#rename'))el('#rename').onclick=()=>manage('rename')
  if(el('#remove'))el('#remove').onclick=()=>manage('delete')
  if(el('#copy'))el('#copy').onclick=()=>manage('import')
  if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);reviews.unshift({framework:f.get('scope'),flags:f.getAll('flag'),name:f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
- if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);a[step]={...a[step],answer:+f.get('answer'),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
+ if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(f.get('answer')==='4'&&!f.get('ref').trim())return alert('Explain why this does not apply in the reference field.');a[step]={...a[step],answer:+f.get('answer'),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
  document.querySelectorAll('.plan').forEach(form=>form.onsubmit=async e=>{e.preventDefault();let f=new FormData(form);Object.assign(a[form.dataset.index],{owner:f.get('owner').trim(),due:f.get('due')});if(!await persist())return;form.querySelector('output').textContent='Saved ✓'})
  window.scrollTo(0,0)
 }
@@ -221,12 +225,21 @@ async function account(action,args){
  return x
 }
 async function sync(save=false){
- const r=await fetch(endpoint,{method:save?'PUT':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(save?{body:JSON.stringify({version,reviews})}:{})})
+ await renew();const r=await fetch(endpoint,{method:save?'PUT':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(save?{body:JSON.stringify({version,reviews})}:{})})
  if(!r.ok)throw Error(r.status===409?'Another save changed this workspace. Reload before editing.':r.status===401?'Session expired. Sign in again.':'Unable to access this workspace. Please retry.')
  const data=await r.json();version=data.version
  if(!save)reviews=data.reviews
 }
-function logout(){sessionStorage.removeItem('hunhu.id');location.reload()}
+async function renew(){
+ const refresh=sessionStorage.getItem('hunhu.refresh')
+ if(!refresh||!token)return
+ const exp=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).exp
+ if(exp*1000>Date.now()+90000)return
+ const data=await account('InitiateAuth',{AuthFlow:'REFRESH_TOKEN_AUTH',AuthParameters:{REFRESH_TOKEN:refresh}})
+ token=data.AuthenticationResult.IdToken
+ sessionStorage.setItem('hunhu.id',token)
+}
+function logout(){sessionStorage.removeItem('hunhu.refresh');sessionStorage.removeItem('hunhu.id');location.reload()}
 async function persist(){
  if(!token){localStorage.setItem(storeKey,JSON.stringify(reviews));return true}
  if(pending)return false
@@ -249,7 +262,7 @@ function login(mode=0){
  if(mode===4){await account('ConfirmForgotPassword',{Username,ConfirmationCode,Password});return login()}
  const auth=await account('InitiateAuth',{AuthFlow:'USER_PASSWORD_AUTH',AuthParameters:{USERNAME:Username,PASSWORD:Password}})
  if(!auth.AuthenticationResult?.IdToken)throw Error('Sign-in incomplete.')
- sessionStorage.setItem('hunhu.id',auth.AuthenticationResult.IdToken);location.reload()
+ sessionStorage.setItem('hunhu.refresh',auth.AuthenticationResult.RefreshToken);sessionStorage.setItem('hunhu.id',auth.AuthenticationResult.IdToken);location.reload()
  }catch(err){msg.textContent=err.message;form.querySelector('button').disabled=false}
  }
 }
