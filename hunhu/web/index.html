@@ -74,7 +74,6 @@ function issue(r){return !!r&&(r.answer!==0||!r.ref)}
 function why(r){return !r?'Unanswered':r.answer===0?r.ref?'Reference recorded':'Evidence needed':answers[r.answer]}
 function todo(i,r){return r.answer===0?'Find and record a reference. Try '+questions[i][3]+'.':questions[i][4]}
 function move(i){step=i;show(1)}
-function persist(){localStorage.setItem(storeKey,JSON.stringify(reviews))}
 function show(p){
  screen=p
  let w=reviews[current],a=w?.a||[],done=a.filter(Boolean).length,gaps=a.filter(issue).length,next=questions.findIndex((_,i)=>!a[i])
@@ -82,6 +81,7 @@ function show(p){
  el('nav').innerHTML='<small>My workspace</small>'+labels.map((s,i)=>'<button class="'+(i===p?'active':'')+'" onclick="show('+i+')">'+(i+1)+'　'+s+'</button>').join('')+'<small>Explore</small><button onclick="demo()">↗ School simulator demo</button>'
  el('aside footer').innerHTML='Private to this browser profile<br>Use fictional examples'
  el('header').innerHTML='<b>Privacy workspace</b><div class=row>'+(w?'<select aria-label="Switch review" onchange="current=+this.value;step=0;show(0)">'+reviews.map((r,i)=>'<option value="'+i+'" '+(current===i?'selected':'')+'>'+safe(r.name)+' · '+safe(r.activity)+'</option>').join('')+'</select>':'')+'<button onclick="show(4)">+ New review</button></div>'
+ el('header').insertAdjacentHTML('beforeend',token?'<div class=row><b>Cloud workspace · v'+version+'</b><button onclick="logout()">Sign out</button></div>':'<div class=row><button class=link onclick="login()">Sign in</button><button class=primary onclick="login(1)">Create account</button></div>')
  let title=w?safe(w.name)+' · '+safe(w.activity):'Start here'
  let html=''
  if(!w&&p!==4)html='<section class=hero>'+scenery+'<div><small>Welcome to Hunhu</small><h1>How well do you protect personal information?</h1><p>Pick one activity, like hiring staff. Answer eight questions and get a list of what to fix first.</p><button class=go onclick="show(4)">Start my first review →</button></div></section><div class=grid>'+['Choose an activity|Use a fictional example. You only need a name and a process.','Check your practices|We explain what to look for. Choose Unsure whenever you need help.','Leave with a plan|Assign each gap to a role, set dates and save a report.'].map((x,i)=>'<div class=card><small>Step 0'+(i+1)+'</small><h2>'+x.split('|')[0]+'</h2><p>'+x.split('|')[1]+'</p></div>').join('')+'</div><section><h2>Prefer to explore first?</h2><p>See why a school keeping applications indefinitely conflicts with its own 12-month policy. Try changing the period without editing the original record.</p><button onclick="demo()">Explore school example →</button></section>'
@@ -105,11 +105,68 @@ function show(p){
  html+=report?'<button class=primary onclick="print()">Print / Save PDF</button>':'<p>To resolve a gap, revisit the answer after completing the work and record the supporting reference.</p><button class=primary onclick="show(3)">View report →</button>'
  }
  el('article').innerHTML=html+'<p class=note>Development preview · Saved answers stay in this browser only. Clearing site data removes them. This is a self-assessment. References are not independently verified.</p>'
- if(el('#start'))el('#start').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);reviews.unshift({name:f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;persist();move(0)}
- if(el('#question'))el('#question').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);a[step]={...a[step],answer:+f.get('answer'),ref:f.get('ref').trim()};persist();let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
- document.querySelectorAll('.plan').forEach(form=>form.onsubmit=e=>{e.preventDefault();let f=new FormData(form);Object.assign(a[form.dataset.index],{owner:f.get('owner').trim(),due:f.get('due')});persist();form.querySelector('output').textContent='Saved ✓'})
+ if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
+ if(p===0)el('article').insertAdjacentHTML('beforeend','<div class=row>'+(w?'<button id=rename>Edit review details</button><button id=remove>Delete review</button>':'')+(token&&local().length?'<button id=copy>Import local reviews ('+local().length+')</button>':'')+'</div>')
+ if(el('#rename'))el('#rename').onclick=()=>manage('rename')
+ if(el('#remove'))el('#remove').onclick=()=>manage('delete')
+ if(el('#copy'))el('#copy').onclick=()=>manage('import')
+ if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);reviews.unshift({name:f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
+ if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);a[step]={...a[step],answer:+f.get('answer'),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
+ document.querySelectorAll('.plan').forEach(form=>form.onsubmit=async e=>{e.preventDefault();let f=new FormData(form);Object.assign(a[form.dataset.index],{owner:f.get('owner').trim(),due:f.get('due')});if(!await persist())return;form.querySelector('output').textContent='Saved ✓'})
  window.scrollTo(0,0)
 }
-show(0)
-
+const clientId='76o6sqp56c8p0ui0tvnp2nlj24',endpoint='https://g7kqgdcdjl.execute-api.us-east-1.amazonaws.com/workspace'
+let token=sessionStorage.getItem('hunhu.id'),version=0,mail='',pending=false
+const local=()=>JSON.parse(localStorage.getItem(storeKey)||'[]')
+async function account(action,args){
+ const r=await fetch('https://cognito-idp.us-east-1.amazonaws.com/',{method:'POST',headers:{'Content-Type':'application/x-amz-json-1.1','X-Amz-Target':'AWSCognitoIdentityProviderService.'+action},body:JSON.stringify({ClientId:clientId,...args})})
+ const x=await r.json()
+ if(!r.ok)throw Error(x.message||'Check your email and password.')
+ return x
+}
+async function sync(save=false){
+ const r=await fetch(endpoint,{method:save?'PUT':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(save?{body:JSON.stringify({version,reviews})}:{})})
+ if(!r.ok)throw Error(r.status===409?'Another save changed this workspace. Reload before editing.':r.status===401?'Session expired. Sign in again.':'Unable to access this workspace. Please retry.')
+ const data=await r.json();version=data.version
+ if(!save)reviews=data.reviews
+}
+function logout(){sessionStorage.removeItem('hunhu.id');location.reload()}
+async function persist(){
+ if(!token){localStorage.setItem(storeKey,JSON.stringify(reviews));return true}
+ if(pending)return false
+ pending=true;document.querySelector('main').inert=true;el('aside').inert=true
+ try{await sync(true);return true}catch(e){alert('Change not confirmed. '+e.message);location.reload();return false}
+ finally{pending=false;document.querySelector('main').inert=false;el('aside').inert=false}
+}
+function login(mode=0){
+ const title=['Sign in','Create account','Verify email','Reset password','Choose new password'][mode]
+ el('article').innerHTML='<section style="max-width:560px;margin:auto"><small>Hunhu · Development</small><h1>'+title+'</h1><p>'+(mode===2||mode===4?'Enter the code sent to your email.':'Use your own email for a private workspace. Keep assessment details fictional during development.')+'</p><form id=login><label>Email<input name=email type=email required autocomplete=email value="'+safe(mail)+'"></label>'+([2,4].includes(mode)?'<label>Confirmation code<input name=code required autocomplete=one-time-code></label>':'')+([0,1,4].includes(mode)?'<label>Password<input name=pw required type=password autocomplete="'+(mode?'new':'current')+'"></label>'+(mode?'<p>Use 12 or more characters with upper and lower case letters, a number and a symbol.</p>':''):'')+'<p role=alert></p><button class=primary>'+title+'</button></form><button class=link onclick="login('+(mode?0:1)+')">'+(mode?'Back to sign in':'Create account')+'</button>'+(mode===0?'<button class=link onclick="login(3)">Forgot password?</button><button class=link onclick="login(2)">Verify code</button>':'')+(mode===2?'<button id=resend>Resend code</button>':'')+'</section>'
+ let form=el('#login'),msg=form.querySelector('[role=alert]')
+ if(el('#resend'))el('#resend').onclick=async()=>{try{await account('ResendConfirmationCode',{Username:form.elements.email.value.trim()});msg.textContent='Code requested.'}catch(e){msg.textContent=e.message}}
+ form.onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(form),Username=mail=f.get('email').trim(),Password=f.get('pw'),ConfirmationCode=f.get('code')?.trim()
+ form.querySelector('button').disabled=true;msg.textContent='Working…'
+ try{
+ if(mode===1){await account('SignUp',{Username,Password});return login(2)}
+ if(mode===2){await account('ConfirmSignUp',{Username,ConfirmationCode});return login()}
+ if(mode===3){await account('ForgotPassword',{Username});return login(4)}
+ if(mode===4){await account('ConfirmForgotPassword',{Username,ConfirmationCode,Password});return login()}
+ const auth=await account('InitiateAuth',{AuthFlow:'USER_PASSWORD_AUTH',AuthParameters:{USERNAME:Username,PASSWORD:Password}})
+ if(!auth.AuthenticationResult?.IdToken)throw Error('Sign-in incomplete.')
+ sessionStorage.setItem('hunhu.id',auth.AuthenticationResult.IdToken);location.reload()
+ }catch(err){msg.textContent=err.message;form.querySelector('button').disabled=false}
+ }
+}
+async function manage(kind){
+ if(kind==='import'){if(!confirm('Copy all local reviews from this browser profile into your account? Only import your own fictional examples.'))return;reviews.push(...local())}
+ if(kind==='rename'){let n=prompt('Organisation alias',reviews[current].name);if(!n?.trim()||n.length>55)return;let a=prompt('Activity',reviews[current].activity);if(!a?.trim()||a.length>70)return;Object.assign(reviews[current],{name:n.trim(),activity:a.trim()})}
+ if(kind==='delete'){if(!confirm('Delete this review and its action plan from this workspace?'))return;reviews.splice(current,1);current=0}
+ if(await persist())show(0)
+}
+async function boot(){
+ if(token){el('article').textContent='Opening your private workspace…'
+ try{await sync()}catch(e){sessionStorage.removeItem('hunhu.id');token=null;reviews=local();show(0);login();el('[role=alert]').textContent=e.message;return}}
+ show(0)
+}
+boot()
 </script></html>
