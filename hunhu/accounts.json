@@ -1,0 +1,251 @@
+{
+  "Parameters": {
+    "Records": {
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "Pool": {
+      "Type": "AWS::Cognito::UserPool",
+      "Properties": {
+        "UsernameAttributes": [
+          "email"
+        ],
+        "AutoVerifiedAttributes": [
+          "email"
+        ],
+        "UsernameConfiguration": {
+          "CaseSensitive": false
+        },
+        "UserPoolTier": "LITE",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireUppercase": true,
+            "RequireLowercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true
+          }
+        }
+      }
+    },
+    "Client": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "Pool"
+        },
+        "GenerateSecret": false,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_PASSWORD_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH"
+        ],
+        "PreventUserExistenceErrors": "ENABLED"
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Records",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Records}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Fn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "Timeout": 10,
+        "Environment": {
+          "Variables": {
+            "TABLE": {
+              "Ref": "Records"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import boto3,json,os,time\ndb=boto3.client('dynamodb')\ntable=os.environ['TABLE']\ndef reply(status,obj):\n return {'statusCode':status,'headers':{'content-type':'application/json','cache-control':'no-store'},'body':json.dumps(obj)}\ndef handler(event,context):\n claims=event.get('requestContext',{}).get('authorizer',{}).get('jwt',{}).get('claims',{})\n uid=claims.get('sub')\n if not uid or claims.get('token_use')!='id' or str(claims.get('email_verified')).lower()!='true':return reply(403,{})\n pk={'S':'USER#'+uid}\n key={'pk':pk,'sk':{'S':'workspace'}}\n method=event['requestContext']['http']['method']\n if method=='GET':\n  item=db.get_item(TableName=table,Key=key,ConsistentRead=True).get('Item',{})\n  return reply(200,{'version':int(item.get('v',{'N':'0'})['N']),'reviews':json.loads(item.get('data',{'S':'[]'})['S'])})\n if method!='PUT':return reply(405,{})\n try:\n  body=json.loads(event['body'])\n  version=body['version']\n  rows=body['reviews']\n  data=json.dumps(rows,ensure_ascii=False)\n  if type(version)!=int or version<0 or not isinstance(rows,list) or len(data.encode())>300000:raise ValueError()\n  for r in rows:\n   if not all(isinstance(r[k],str) and 0<len(r[k].strip())<=100 for k in ['name','activity']) or type(r['a'])!=list or len(r['a'])>8:raise ValueError()\n   for a in r['a']:\n    if a is not None and (type(a['answer'])!=int or a['answer'] not in range(4) or not all(isinstance(a.get(k,''),str) and len(a.get(k,''))<=200 for k in ['owner','due','ref'])):raise ValueError()\n except (KeyError,ValueError,TypeError,AttributeError):return reply(400,{})\n v={'N':str(version+1)}\n try:\n  db.transact_write_items(TransactItems=[{'Put':{'TableName':table,'Item':{**key,'v':v,'data':{'S':data}},'ConditionExpression':'attribute_not_exists(pk)' if version==0 else 'v = :v',**({'ExpressionAttributeValues':{':v':{'N':str(version)}}} if version else {})}},{'Put':{'TableName':table,'Item':{'pk':pk,'sk':{'S':'save#'+str(version+1)},'savedAt':{'N':str(int(time.time()))},'count':{'N':str(len(rows))}}}}])\n except db.exceptions.TransactionCanceledException:return reply(409,{})\n return reply(200,{'version':version+1})"
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "hunhu-workspace-dev",
+        "ProtocolType": "HTTP",
+        "CorsConfiguration": {
+          "AllowOrigins": [
+            "https://dev.d3kunbps9mmt85.amplifyapp.com"
+          ],
+          "AllowMethods": [
+            "GET",
+            "PUT"
+          ],
+          "AllowHeaders": [
+            "authorization",
+            "content-type"
+          ]
+        }
+      }
+    },
+    "Auth": {
+      "Type": "AWS::ApiGatewayV2::Authorizer",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "AuthorizerType": "JWT",
+        "Name": "accounts",
+        "IdentitySource": [
+          "$request.header.Authorization"
+        ],
+        "JwtConfiguration": {
+          "Audience": [
+            {
+              "Ref": "Client"
+            }
+          ],
+          "Issuer": {
+            "Fn::Sub": "https://cognito-idp.${AWS::Region}.amazonaws.com/${Pool}"
+          }
+        }
+      }
+    },
+    "Backend": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "Fn",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0"
+      }
+    },
+    "GET": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /workspace",
+        "Target": {
+          "Fn::Sub": "integrations/${Backend}"
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "Auth"
+        }
+      }
+    },
+    "PUT": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "PUT /workspace",
+        "Target": {
+          "Fn::Sub": "integrations/${Backend}"
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "Auth"
+        }
+      }
+    },
+    "Invoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "Fn"
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*/workspace"
+        }
+      }
+    },
+    "Stage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "StageName": "$default",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": {
+          "ThrottlingRateLimit": 5,
+          "ThrottlingBurstLimit": 10
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Client": {
+      "Value": {
+        "Ref": "Client"
+      }
+    },
+    "Pool": {
+      "Value": {
+        "Ref": "Pool"
+      }
+    },
+    "URL": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Api",
+          "ApiEndpoint"
+        ]
+      }
+    },
+    "Fn": {
+      "Value": {
+        "Ref": "Fn"
+      }
+    }
+  }
+}
