@@ -17,3 +17,13 @@ For each milestone implement, add automated regression tests, deploy to dev, che
 Amplify job 4, frontend c902e54, CloudFormation hunhu-accounts-dev (accounts.json, Records parameter from hunhu-dev). One owner per account. Separate local and cloud modes, opt-in import, rename/delete, saved review and action history metadata. Token in session storage, sign in again on expiry. No shared team roles yet.
 
 Passed temporary Cognito password sign-in with email delivery suppressed, Lambda synthetic save/read, second subject isolation, stale write and missing subject denial. Both HTTP routes configured JWT. Run node hunhu/cloud-smoke.cjs hunhu/web/index.html for mocked client regression. Still verify email signup, recovery and cross-browser round trip with a real inbox. Add team membership, audit viewer and session renewal before customer pilots. Development data only.
+
+## Development checkpoint · Amplify job 6
+
+CloudFormation hunhu-accounts-dev updated. JWT POST /workspace adds owner-managed verified email viewers for all review summaries (no files), revocation, version history, and isolated evidence operations. Browser renewal via Cognito refresh token. No editable team roles, organisation-specific ACLs or complete audit trail yet. Retest email signup, recovery, refresh and access with multiple real browser sessions before rollout.
+
+ZW1 is a draft with 34 baseline questions and 7 conditional additions. Quick check remains available. Sources archived privately in the development evidence bucket under sources/v1/ (36 PDFs, byte sizes and MD5/ETag checked). Eight Zimbabwe source links in UI. Review the scanned licensing guide manually and verify currency and legal coverage before publishing. No regulator-equivalent scoring.
+
+Evidence accepts TXT or one-page PDF up to 1 MB. In-region Textract and Bedrock Nova Micro on explicit analysis of first 10,000 characters. Development cap of 20 analysis attempts per UTC day across the app. Exact substring excerpt check. User decides whether to reference the file. No automatic compliance verdict. Add document lifecycle controls, scanning, multi-page processing, AI review provenance and contradiction handling before pilot.
+
+Verified public deployment byte match after trimming whitespace and node hunhu/zw-smoke.cjs hunhu/web/index.html. Authenticated API test used temporary synthetic Cognito account, GET/PUT, version history, PDF upload, analysis, removal. Lambda direct tests covered TXT excerpt, grant, read and revoke. Do not use actual customer records.
