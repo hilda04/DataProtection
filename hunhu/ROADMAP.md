@@ -1,0 +1,13 @@
+# Hunhu delivery plan
+
+Work on hunhu-dev-foundation under hunhu/. Keep existing DataProtection stacks and main intact. Use us-east-1, stack hunhu-dev, Amplify d3kunbps9mmt85 / dev. GitHub does not auto-deploy. Publish the static bundle via the private hunhu-dev-builds-d3kunbps9mmt85 bucket builds/site/ prefix and Amplify StartDeployment BUCKET_PREFIX. Restage all files each time because artifacts expire. Check actual AWS usage first. Project ceiling $300 credits and $50 total additional contingency over three months. Budgets only alert.
+
+Current preview is local to the browser. Eight general questions and synthetic retention examples. No verified legal scoring. Use fictional data.
+
+For each milestone implement, add automated regression tests, deploy to dev, check live behaviour, record commit and results here, disclose blockers. Never store credentials or real customer files here.
+
+1. Identity and persistence. Add isolated Cognito authentication, tenant membership checks, API persistence, explicit local import, edit/delete and audit history. Verify reload on second browser and negative tests across two organisations.
+2. Evidence and framework. Version Zimbabwe controls against authoritative sources with reviewer status. Secure uploads, retention, deletion, human-checked AI extracts with citations, contradictions and separate coverage metrics. Test missing, conflicting and unsupported claims.
+3. Digital twin and simulation. Derive editable flows from confirmed evidence. Compare before/after scenarios including AI recruitment, transfers and biometrics. Preserve baseline and export draft impact assessment.
+4. Operations. Role-based assignment, due dates, reminders, closure evidence, supplier, incident, rights and retention workflows. Add practitioner workspace and exportable reports.
+5. Release readiness. Test billing in sandbox, admin, privacy controls, backup restore, accessibility, security, open licensing review and cost controls. Document deployment, support, rollback and remaining launch decisions. No live charges or production release without owner approval.
