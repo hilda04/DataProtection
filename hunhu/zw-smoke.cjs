@@ -16,7 +16,8 @@ global.fetch=async(url,req)=>{
  return {ok:true,json:async()=>structuredClone(saved)}
 }
 const src=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0]
-eval('(async()=>{'+src.replace(/boot\(\)\s*$/,'')+`
+const mod=fs.readFileSync(require('path').join(require('path').dirname(process.argv[2]),'workflows.js'),'utf8')
+eval('(async()=>{'+mod+'\n'+src.replace(/boot\(\)\s*$/,'')+`
 await boot()
 assert.match(els.header.innerHTML,/Cloud workspace/)
 reviews.push({name:'Clinic',activity:'Recruitment',a:[{answer:2,ref:''}]})
@@ -31,6 +32,21 @@ assert.match(els.article.innerHTML,/Recruitment/)
 reviews[0].framework="ZW1";reviews[0].flags=Object.keys(flags);show(0);assert.equal(questions.length,41);move(40);assert.match(els.article.innerHTML,/41 of 41/);reviews[0].flags=[];show(0);assert.equal(questions.length,34)
 reviews[0].revision=2;show(0);assert.equal(questions.length,40);reviews[0].flags=Object.keys(flags);show(0);assert.equal(questions.length,47);assert.equal(compareFlow(["a","b","c","d","3","no"],["a","b","c","e","6","yes"]).length,3);assert.equal(displayName("0123456789-Original.txt"),"Original.txt");show(3);assert.match(els.article.innerHTML,/Evidence-linked score/)
 assert.match(els.article.innerHTML,/Management summary/);assert.equal(optionTitle("b",{a:"My file.pdf",b:"My file.pdf"}),"My file.pdf · copy 2 of 2")
-console.log('Cloud client smoke passed')
+const w=reviews[0];w.orgId=id32()
+w.flows=[{id:id32(),v:['Staff','Salary','HR portal','Zimbabwe','6','no']}]
+reviews.push({name:'Clinic',activity:'Payroll',orgId:w.orgId,flows:[{v:['Staff','Salary','HR portal','Zimbabwe','6','no']}],a:[]})
+reviews.push({name:'Clinic',activity:'Private',orgId:id32(),flows:w.flows,a:[]})
+assert.equal(routes(w).length,2)
+assert.match(diagram(w),/2 flow/)
+assert.doesNotMatch(diagram(w),/Private/)
+const changes=assessDelta(w.flows[0].v,['Patients','Health history','AI portal','Kenya','24','yes'])
+assert.equal(changes.length,8)
+assert.equal(w.flows[0].v[2],'HR portal')
+const task=addTask(w,'Incident','Run a drill','','Privacy lead','2020-01-01')
+assert.equal(dueState(task),'Overdue')
+task.state='Closed';assert.equal(dueState(task),'Closed')
+assert.match(appendices(w),/Run a drill/)
+assert(await persist());await sync();assert.equal(reviews[0].tasks[0].state,'Closed')
+console.log('Cloud, map, scenario and operations checks passed')
 })()`)
 
