@@ -29,5 +29,7 @@ assert.match(els.article.innerHTML,/1 actions open/)
 show(3)
 assert.match(els.article.innerHTML,/Recruitment/)
 reviews[0].framework="ZW1";reviews[0].flags=Object.keys(flags);show(0);assert.equal(questions.length,41);move(40);assert.match(els.article.innerHTML,/41 of 41/);reviews[0].flags=[];show(0);assert.equal(questions.length,34)
+reviews[0].revision=2;show(0);assert.equal(questions.length,40);reviews[0].flags=Object.keys(flags);show(0);assert.equal(questions.length,47);assert.equal(compareFlow(["a","b","c","d","3","no"],["a","b","c","e","6","yes"]).length,3);assert.equal(displayName("0123456789-Original.txt"),"Original.txt");show(3);assert.match(els.article.innerHTML,/Evidence-linked score/)
 console.log('Cloud client smoke passed')
 })()`)
+
