@@ -1,0 +1,49 @@
+# Hunhu delivery plan
+
+Work on hunhu-dev-foundation under hunhu/. Keep existing DataProtection stacks and main intact. Use us-east-1, stack hunhu-dev, Amplify d3kunbps9mmt85 / dev. GitHub does not auto-deploy. Publish the static bundle via the private hunhu-dev-builds-d3kunbps9mmt85 bucket builds/site/ prefix and Amplify StartDeployment BUCKET_PREFIX. Restage all files each time because artifacts expire. Check actual AWS usage first. Project ceiling $300 credits and $50 total additional contingency over three months. Budgets only alert.
+
+Guest mode is browser-only. Signed-in workspaces use Cognito and DynamoDB. Eight general questions and synthetic retention examples. No verified legal scoring. Use fictional data.
+
+For each milestone implement, add automated regression tests, deploy to dev, check live behaviour, record commit and results here, disclose blockers. Never store credentials or real customer files here.
+
+1. Identity and persistence. Add isolated Cognito authentication, tenant membership checks, API persistence, explicit local import, edit/delete and audit history. Verify reload on second browser and negative tests across two organisations.
+2. Evidence and framework. Version Zimbabwe controls against authoritative sources with reviewer status. Secure uploads, retention, deletion, human-checked AI extracts with citations, contradictions and separate coverage metrics. Test missing, conflicting and unsupported claims.
+3. Digital twin and simulation. Derive editable flows from confirmed evidence. Compare before/after scenarios including AI recruitment, transfers and biometrics. Preserve baseline and export draft impact assessment.
+4. Operations. Role-based assignment, due dates, reminders, closure evidence, supplier, incident, rights and retention workflows. Add practitioner workspace and exportable reports.
+5. Release readiness. Test billing in sandbox, admin, privacy controls, backup restore, accessibility, security, open licensing review and cost controls. Document deployment, support, rollback and remaining launch decisions. No live charges or production release without owner approval.
+
+## Phase 1 development checkpoint
+
+Amplify job 4, frontend c902e54, CloudFormation hunhu-accounts-dev (accounts.json, Records parameter from hunhu-dev). One owner per account. Separate local and cloud modes, opt-in import, rename/delete, saved review and action history metadata. Token in session storage, sign in again on expiry. No shared team roles yet.
+
+Passed temporary Cognito password sign-in with email delivery suppressed, Lambda synthetic save/read, second subject isolation, stale write and missing subject denial. Both HTTP routes configured JWT. Run node hunhu/cloud-smoke.cjs hunhu/web/index.html for mocked client regression. Still verify email signup, recovery and cross-browser round trip with a real inbox. Add team membership, audit viewer and session renewal before customer pilots. Development data only.
+
+## Development checkpoint · Amplify job 6
+
+CloudFormation hunhu-accounts-dev updated. JWT POST /workspace adds owner-managed verified email viewers for all review summaries (no files), revocation, version history, and isolated evidence operations. Browser renewal via Cognito refresh token. No editable team roles, organisation-specific ACLs or complete audit trail yet. Retest email signup, recovery, refresh and access with multiple real browser sessions before rollout.
+
+ZW1 is a draft with 34 baseline questions and 7 conditional additions. Quick check remains available. Sources archived privately in the development evidence bucket under sources/v1/ (36 PDFs, byte sizes and MD5/ETag checked). Eight Zimbabwe source links in UI. Review the scanned licensing guide manually and verify currency and legal coverage before publishing. No regulator-equivalent scoring.
+
+Evidence accepts TXT or one-page PDF up to 1 MB. In-region Textract and Bedrock Nova Micro on explicit analysis of first 10,000 characters. Development cap of 20 analysis attempts per UTC day across the app. Exact substring excerpt check. User decides whether to reference the file. No automatic compliance verdict. Add document lifecycle controls, scanning, multi-page processing, AI review provenance and contradiction handling before pilot.
+
+Verified public deployment byte match after trimming whitespace and node hunhu/zw-smoke.cjs hunhu/web/index.html. Authenticated API test used temporary synthetic Cognito account, GET/PUT, version history, PDF upload, analysis, removal. Lambda direct tests covered TXT excerpt, grant, read and revoke. Do not use actual customer records.
+
+## 18 December 2026 · Phase 2 and early Phase 3
+
+The current release supersedes earlier size limits. Compile build_index.py with 36 private originals under refs/, Python 3.12, pypdf 6.21.4, Poppler and Tesseract. Do not commit reference content. The private Lambda layer uses builds/knowledge-v2.zip in the development evidence bucket. Use a new key for future updates. Index contains 2,454 pages, with OCR for the scanned licensing guideline. Search ranks literal word matches and returns five excerpts. Bedrock summaries are optional. Results need human review.
+
+New signed-in uploads keep the supplied name in base64 S3 metadata. Storage keys are opaque. Earlier sanitisation cannot be reversed without originals. Evidence up to 3 MB, text PDFs through 60 pages, single-page OCR fallback, DOCX body text and TXT. Maximum 15,000 characters per PDF page and 210,000 for other formats. Matching suggests up to 12 checks. Comparison uses selected passages, not exhaustive validation. AI cap unchanged. Avoid real data until malware screening, independent security review and privacy validation.
+
+A viewer grant covers a single alias per recipient within an owner account. Legacy grants without a scope require regrant. Alias changes affect access. This is not immutable organisation membership or full RBAC. Activity log shows last 100 selected actions. Existing review order preserved. New ZW1 revision 2 reviews contain 40–47 checks. Framework is draft. Obtain legal review. Linked-file scores measure historical user links, not evidence sufficiency. Revalidate on deletion before pilots. Reports print through browser. Twin stores one manually entered flow per review with temporary rule-based comparisons.
+
+Tested on AWS Lambda using synthetic events for multi-page PDF, DOCX, filename metadata, search, comparison, viewer scope and revocation. Run node hunhu/zw-smoke.cjs hunhu/web/index.html for simulated client tests. Still needed: authenticated browser regression, recovery and refresh tests, editable organisation roles, full audit trail, granular automatic provenance, multiple linked flows, ongoing regulatory updates and production readiness review.
+
+## 18 December 2026 · Amplify jobs 9 and 10
+
+Deploy BOTH web/index.html and web/workflows.js to builds/site/ on each release. Run node hunhu/zw-smoke.cjs hunhu/web/index.html. Keep credentials and actual customer records out of tests.
+
+Organisation IDs are distinct from aliases. Older records are grouped by normalised alias within each account on read until saved. Legacy alias grants must be reissued. Each verified recipient can be a viewer or a reviewer who leaves notes for one organisation per owner. No shared editing. Save metadata now lists changed fields. Removed files invalidate attached answers on reload and invalid file keys block saves. Basic PDF/DOCX content filters are not malware scanning.
+
+Data map aggregates confirmed flows by organisation. Exact matching labels share a node. Evidence can populate a draft from the first 8,700 characters via Bedrock, with page/block excerpts and human confirmation. Baselines, case records and saved what-if comparisons persist in the workspace. In-app overdue indicators, no outbound reminders or automatic regulatory submissions. Six case types include requests, incidents, suppliers, retention, change and policy reviews. Closure requires a note, not independent sign-off.
+
+Verified deployed client scripts using simulated DOM tests, live Lambda with synthetic claims for scope and reviewer notes, labelled retention extraction and revoked access. Real temporary Cognito API calls verified saved flows and cases, GET, history, stale write conflict and invalid attachment rejection. Outstanding: full authenticated visual tests and recovery, anti-malware and resource isolation, independent legal validation, full audit and field history, larger workspaces beyond 300KB, configurable external reminders and escalation, multi-user editing and advanced scenario validation. Keep synthetic-only.

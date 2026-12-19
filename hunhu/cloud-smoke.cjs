@@ -1,0 +1,32 @@
+const fs=require('fs'),assert=require('node:assert/strict')
+const els={},mem={},stub={getItem:k=>mem[k],setItem:(k,v)=>mem[k]=v,removeItem:k=>delete mem[k]}
+global.window={scrollTo(){}}
+global.document={querySelector:s=>els[s]??={outerHTML:'svg',insertAdjacentHTML(_,x){this.innerHTML+=x}},querySelectorAll:()=>[]}
+global.sessionStorage=stub
+global.localStorage=stub
+mem['hunhu.id']='synthetic'
+let saved={version:0,reviews:[]}
+global.fetch=async(url,req)=>{
+ assert.equal(req.headers.Authorization,'Bearer synthetic')
+ if(req.method==='PUT'){
+ const v=JSON.parse(req.body)
+ assert.equal(v.version,saved.version)
+ saved={...v,version:v.version+1}
+ }
+ return {ok:true,json:async()=>structuredClone(saved)}
+}
+const src=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0]
+eval('(async()=>{'+src.replace(/boot\(\)\s*$/,'')+`
+await boot()
+assert.match(els.header.innerHTML,/Cloud workspace/)
+reviews.push({name:'Clinic',activity:'Recruitment',a:[{answer:2,ref:''}]})
+assert(await persist())
+reviews=[]
+await boot()
+assert.equal(reviews[0].activity,'Recruitment')
+show(2)
+assert.match(els.article.innerHTML,/1 actions open/)
+show(3)
+assert.match(els.article.innerHTML,/Recruitment/)
+console.log('Cloud client smoke passed')
+})()`)
