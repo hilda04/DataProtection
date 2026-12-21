@@ -116,7 +116,11 @@ const setup='<label>Review type<select name=scope><option value="ZW1">Zimbabwe p
 
 async function tool(op,extra={}){
  await renew();const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
- if(!r.ok)throw Error(r.status===403?'No access. Check the owner ID and your verified email.':r.status===429?'Daily analysis allowance reached.':r.status===401?'Sign in again.':'Unable to complete this request. For analysis, try a short UTF-8 text file or text PDF (up to 60 pages) or DOCX.')
+ if(!r.ok){
+ const data=await r.json().catch(()=>({}))
+ const msg={401:'Sign in again.',403:'Check the owner ID, access grant and verified email.',409:'This workspace changed. Reload and check the latest version.',413:'Choose a file up to 3 MB.',429:'Daily allowance reached. Try again tomorrow.',502:'Processing is temporarily unavailable. Check My evidence before retrying.',504:'Processing timed out. Check My evidence before retrying.'}
+ throw Error(msg[r.status]||([400,422].includes(r.status)&&data.message)||(op==='upload'?'Check the file type, size and text layer, then retry.':'Unable to complete this request. Check your inputs and try again.'))
+ }
  return r.json()
 }
 const catalogue=["AU_Malabo_Convention.pdf","BW_Data_Protection_Act_2024_Gazette.pdf","CNIL_Privacy_Impact_Assessment_Methodology.pdf","EDPB_Article25_Privacy_by_Design_and_Default.pdf","EU_GDPR_2016_679.pdf","EU_International_Transfer_SCCs_2021_914.pdf","IN_Digital_Personal_Data_Protection_Act_2023.pdf","IN_Digital_Personal_Data_Protection_Rules_2025.pdf","KE_Data_Protection_Act_2019.pdf","KE_Data_Protection_General_Regulations_2021.pdf","MU_Data_Protection_Act_2017.pdf","NG_Data_Protection_Act_2023.pdf","NG_General_Application_and_Implementation_Directive_2025.pdf","NIST_AI_RMF_1_0.pdf","NIST_Cybersecurity_Framework_2_0.pdf","NIST_Privacy_Framework_1_1_Core.pdf","NIST_Privacy_Framework_1_1_Final.pdf","NIST_SP800_53r5_Security_and_Privacy_Controls.pdf","OECD_Privacy_Guidelines.pdf","SADC_Model_Law_Data_Protection_ITU_HIPSSA.pdf","Singapore_PDPC_Data_Protection_Management_Programme.pdf","TZ_Personal_Data_Protection_Act_2022.pdf","UK_Data_Protection_Act_2018_as_enacted.pdf","UK_Data_Use_and_Access_Act_2025_as_enacted.pdf","US_California_CCPA_Act.pdf","US_California_CCPA_effective_2026.pdf","ZA_POPIA_Act_4_of_2013.pdf","ZA_POPIA_Regulations_2025.pdf","ZW_Cyber_and_Data_Protection_Act_2021.pdf","ZW_DP1_Licence_Application_and_Renewal.pdf","ZW_DPA_Childrens_Personal_Information_Guideline.pdf","ZW_DPA_Cross_Border_Transfer_Guideline.pdf","ZW_DPA_Implementation_Guidelines_2025.pdf","ZW_DPA_Licensing_Data_Controllers_Guideline.pdf","ZW_POTRAZ_Data_Breach_Notification_and_Handling.pdf","ZW_SI_155_2024_Licensing_and_DPOs.pdf"]
@@ -128,7 +132,7 @@ function optionTitle(id,titles){
 function reportSummary(w){
  const actions=questions.map((q,i)=>({q,r:w.a[i]})).filter(x=>issue(x.r)).sort((a,b)=>(a.r.due||'9999').localeCompare(b.r.due||'9999'))
  const missing=actions.filter(x=>!x.r.owner||!x.r.due).length
- const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
+ const today=new Date(Date.now()+7200000).toISOString().slice(0,10)
  const late=actions.filter(x=>x.r.due&&x.r.due<today).length
  const incomplete=questions.length-w.a.filter(Boolean).length
  return '<section class="executive"><small>Management summary · '+(incomplete?'Interim':'Self-assessed')+'</small><h2>'+actions.length+' actions · '+late+' overdue</h2><p>'+incomplete+' unanswered checks. '+missing+' actions need an owner or a deadline. '+(missing?'Assign responsibility before accepting the plan.':late?'Review overdue work with the responsible roles.':'Confirm the evidence before closing the review.')+'</p>'+(actions.length?'<h3>Action register</h3><table><thead><tr><th>Area</th><th>Response</th><th>Owner</th><th>Due</th></tr></thead><tbody>'+actions.map(({q,r})=>'<tr><td>'+safe(q[0])+'</td><td>'+safe(why(r))+'</td><td>'+safe(r.owner||'Unassigned')+'</td><td>'+safe(r.due||'Unscheduled')+'</td></tr>').join('')+'</tbody></table>':'')+(w.flow?'<h3>Current processing activity</h3><p>'+w.flow.map((x,i)=>fields[i]+' · '+safe(x)).join('<br>')+'</p>':'')+'</section>'
@@ -141,9 +145,9 @@ function libraryUI(){
  el('#research').onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),out=el('#hits');out.textContent='Searching…';try{out.innerHTML=passages(await tool('search',{query:d.get('q'),zw:d.has('zw'),ai:d.has('ai')}))}catch(err){out.textContent=err.message}}
 }
 async function mapping(file){
- const out=el('#matches');if(!reviews[current]){out.textContent='Create a review first.';return}
+ const out=el('#matches');if(!out)return;if(!reviews[current]){out.textContent='Create a review first.';return}
  selectFramework(reviews[current])
- out.textContent='Matching questions…'
+ out.textContent='File saved. Matching questions…'
  try{const {links,blank}=await tool('map',{file,questions:questions.map(x=>x[0]+' '+x[1]+' '+x[3])})
  out.innerHTML='<h2>Possible matches · '+safe(reviews[current].activity)+'</h2><p>Based on shared words. Open a question to confirm the evidence.</p>'+(blank.length?'No text on pages '+blank.join(', '):'')+(links.map(([,i,n,s])=>'<section><b>'+safe(questions[i][0])+' · page or block '+n+'</b><p>'+safe(s)+'</p><button class=match>Review question</button></section>').join('')||'No close matches.')
  out.querySelectorAll('.match').forEach((btn,j)=>btn.onclick=()=>{move(links[j][1]);checkFiles(file)})
@@ -160,7 +164,12 @@ const fields=['People affected','Data collected','System or supplier','Storage c
 function compareFlow(v,next){
  return ['Review representation, notice and vulnerability of affected groups.','Check necessity, purpose and special data conditions.','Check supplier instructions, access and contract terms.','Check transfer conditions, destination safeguards and approvals under sections 28–29.',+next[4]>+v[4]?'Longer exposure. Document why the additional months are necessary.':'Check legal holds and minimum retention before earlier disposal.',next[5]==='yes'?'Screen automated decisions under section 25. Consider human review and a challenge route.':'Confirm the human decision process.'].flatMap((tip,i)=>v[i]===next[i]?[]:[[i,tip]])
 }
+function activate(id){
+ document.querySelectorAll('nav button').forEach(btn=>btn.classList.toggle('active',btn.id===id))
+ window.scrollTo(0,0)
+}
 async function panel(tab){
+ activate(tab)
  if(tab==='library'&&token)return libraryUI()
  if(tab==='library'&&!token){} 
 
@@ -179,7 +188,7 @@ async function panel(tab){
  el('#view').onsubmit=async e=>{e.preventDefault();el('#shared').textContent='';try{let x=await tool('view',{id:new FormData(e.target).get('id').trim()});el('#shared').innerHTML=x.reviews.map(w=>{selectFramework(w);return '<h2>'+safe(w.name)+' · '+safe(w.activity)+'</h2>'+w.a.map((a,i)=>a?'<p>'+safe(questions[i]?.[0])+' · '+safe(answers[a.answer])+' · '+safe(displayName(a.ref))+'</p>':'').join('')}).join('')||'No reviews';selectFramework(reviews[current]);if(x.reviewer){const owner=new FormData(e.target).get('id').trim();el('#shared').insertAdjacentHTML('beforeend','<button id=note>Leave a review note</button>');el('#note').onclick=async()=>{const note=prompt('Feedback for the workspace owner');if(note?.trim())try{await tool('note',{id:owner,note});alert('Note saved.')}catch(e){alert(e.message)}}}}catch(err){alert(err.message)}}
  }
  if(tab==='list'){
- box.innerHTML='<h1>My evidence</h1><section><p>Use fictional files only. Upload a UTF-8 text file or a text PDF (up to 60 pages) or DOCX up to 3 MB. Files are private to your account. Deleting a review leaves its files here.</p><input id=file type=file accept=".txt,.docx,.pdf"><label><input type=checkbox id=fill> Draft a new data flow after upload using Bedrock (first 8,700 characters). Select a review first.</label><button id=upload>Upload file</button></section>'+data.files.map(x=>'<section>'+optionTitle(x,data.titles)+' <button class=map>Suggest matches</button> <button class=remove>Delete file</button></section>').join('')+'<div id=matches></div><p>To compare a file with a question, open a guided review and select Check evidence.</p>'
+ box.innerHTML='<h1>My evidence</h1><section><p>Use fictional files only. Upload a UTF-8 text file or a text PDF (up to 60 pages) or DOCX up to 3 MB. Files are private to your account. Deleting a review leaves its files here.</p><input id=file type=file accept=".txt,.docx,.pdf"><label><input type=checkbox id=fill> Draft a new data flow after upload using Bedrock (up to 8,700 characters prioritised by activity). Select a review first.</label><button id=upload>Upload file</button></section>'+data.files.map(x=>'<section>'+optionTitle(x,data.titles)+' <button class=map>Suggest matches</button> <button class=remove>Delete file</button></section>').join('')+'<div id=matches></div><p>To compare a file with a question, open a guided review and select Check evidence.</p>'
  document.querySelectorAll('.map').forEach((b,i)=>b.onclick=()=>mapping(data.files[i]))
  el('#upload').onclick=()=>{const auto=el('#fill').checked,w=reviews[current];if(auto&&!w)return show(4);upload(async file=>{if(auto&&w===reviews[current])return twin(flows(w).length,file);await panel(tab);if(reviews[current])await mapping(file)})}
  document.querySelectorAll('.remove').forEach((btn,i)=>btn.onclick=()=>{if(confirm('Permanently delete this evidence file? Linked answers will need new evidence. Saved map excerpts remain.'))tool('remove',{file:data.files[i]}).then(async()=>{for(const w of reviews)for(const a of w.a)if(a?.attachment===data.files[i])Object.assign(a,{attachment:null,ref:'',missing:true});if(await persist())panel(tab)}).catch(alert)})
@@ -189,8 +198,8 @@ async function panel(tab){
 async function upload(cb){
  let f=el('#file').files[0]
  if(!f||!f.size||f.size>3000000||!/[.](pdf|docx|txt)$/i.test(f.name))return alert('Choose a .txt, .docx or .pdf file up to 3 MB.')
- el('#upload').disabled=true
- try{let raw=await f.arrayBuffer(),s='';for(let b of new Uint8Array(raw))s+=String.fromCharCode(b);let x=await tool('upload',{name:f.name,data:btoa(s)});cb(x.file)}catch(e){alert(e.message)}finally{if(el('#upload'))el('#upload').disabled=false}
+ const button=el('#upload');button.disabled=true
+ try{let raw=await f.arrayBuffer(),s='';for(let b of new Uint8Array(raw))s+=String.fromCharCode(b);let x=await tool('upload',{name:f.name,data:btoa(s)});if(button.isConnected)await cb(x.file)}catch(e){alert(e.message)}finally{button.disabled=false}
 }
 async function checkFiles(preferred){
  const target=el('#reviewFiles'),q=questions[step][1]
@@ -204,7 +213,7 @@ async function checkFiles(preferred){
  el('#analyse').onclick=async e=>{
  let out=el('#insight'),file=el('#chosen').value
  out.textContent='Checking the document…';e.target.disabled=true
- try{let second=el('#second').value;if(file===second)throw Error('Choose two different files.');let x=await tool(second?'compare':'analyse',{file,second,question:q});out.innerHTML=passages(x)+'<button type=button id=accept>Link first file after review</button>';out.querySelector('#accept').onclick=()=>{let input=el('#question').elements.ref;input.value=titles[file];input.dataset.link=file;input.oninput=()=>delete input.dataset.link}}catch(err){out.textContent=err.message}finally{e.target.disabled=false}
+ try{let second=el('#second').value;if(file===second)throw Error('Choose two different files.');let x=await tool(second?'compare':'analyse',{file,second,question:q});out.innerHTML=passages(x)+'<button type=button id=accept>Link first file after review</button>';out.querySelector('#accept').onclick=()=>{if(el('#question').elements.answer.value==='4')return alert('Select an applicable answer before linking evidence.');let input=el('#question').elements.ref;input.value=titles[file];input.dataset.link=file;input.oninput=()=>delete input.dataset.link}}catch(err){out.textContent=err.message}finally{e.target.disabled=false}
  }
  }catch(err){target.textContent=err.message}
 }
@@ -231,7 +240,7 @@ function show(p){
  el('aside footer').innerHTML='Private to this browser profile<br>Use fictional examples'
  el('header').innerHTML='<b>Privacy workspace</b><div class=row>'+(w?'<select aria-label="Switch review" onchange="current=+this.value;step=0;show(0)">'+reviews.map((r,i)=>'<option value="'+i+'" '+(current===i?'selected':'')+'>'+safe(r.name)+' · '+safe(r.activity)+' · '+safe(r.orgId?.slice(-5)||'local')+'</option>').join('')+'</select>':'')+'<button onclick="show(4)">+ New review</button></div>'
  el('header').insertAdjacentHTML('beforeend',token?'<div class=row><b>Cloud workspace · v'+version+'</b><button onclick="logout()">Sign out</button></div>':'<div class=row><button class=link onclick="login()">Sign in</button><button class=primary onclick="login(1)">Create account</button></div>')
- el('nav').insertAdjacentHTML('beforeend','<button id=library>Privacy library</button>'+(token?'<button onclick="twin()">Data map & scenarios</button><button onclick="operations()">Operations</button><button id=list>My evidence</button><button id=team>Workspace access</button><button id=history>Save history</button>':''))
+ el('nav').insertAdjacentHTML('beforeend','<button id=library>Privacy library</button>'+(token?'<button id=mapNav onclick="twin()">Data map & scenarios</button><button id=opsNav onclick="operations()">Operations</button><button id=list>My evidence</button><button id=team>Workspace access</button><button id=history>Save history</button>':''))
  for(let tab of ['library','list','team','history']){let btn=el('#'+tab);if(btn)btn.onclick=()=>panel(tab)}
  let title=w?safe(w.name)+' · '+safe(w.activity)+(w.framework==='ZW1'?' · Zimbabwe ZW1':' · Quick check'):'Start here'
  let html=''
@@ -256,7 +265,7 @@ function show(p){
  html+=report?'<button class=primary onclick="print()">Print / Save PDF</button>':'<p>To resolve a gap, revisit the answer after completing the work and record the supporting reference.</p><button class=primary onclick="show(3)">View report →</button>'
  }
  el('article').innerHTML=html+'<p class=note>Development preview · Saved answers stay in this browser only. Clearing site data removes them. This is a self-assessment. References are not independently verified.</p>'
- if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
+ if(token)el('aside footer').textContent='Cloud workspace · Fictional data only';if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
  if(w&&token&&p===0)el('article').insertAdjacentHTML('afterbegin',summaryPanel(w))
  if(w&&token&&p===3)el('article').insertAdjacentHTML('beforeend',appendices(w))
  if(w&&[0,3].includes(p)){
@@ -268,8 +277,17 @@ function show(p){
  if(el('#rename'))el('#rename').onclick=()=>manage('rename')
  if(el('#remove'))el('#remove').onclick=()=>manage('delete')
  if(el('#copy'))el('#copy').onclick=()=>manage('import')
- if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);let parent=reviews.find(w=>w.orgId===f.get('existing'));reviews.unshift({orgId:parent?.orgId||id32(),revision:2,framework:f.get('scope'),flags:f.getAll('flag'),name:parent?.name||f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
- if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(f.get('answer')==='4'&&!f.get('ref').trim())return alert('Explain why this does not apply in the reference field.');a[step]={...a[step],answer:+f.get('answer'),attachment:e.target.elements.ref.dataset.link||(a[step]?.ref===f.get('ref')?a[step]?.attachment:null),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
+ if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(!f.get('activity').trim()||(!f.get('existing')&&!f.get('org')?.trim()))return alert('Enter an organisation and activity.');let parent=reviews.find(w=>w.orgId===f.get('existing'));reviews.unshift({orgId:parent?.orgId||id32(),revision:2,framework:f.get('scope'),flags:f.getAll('flag'),name:parent?.name||f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
+ if(el('#question'))el('#question').onchange=e=>{
+ if(e.target.name!=='answer')return
+ const ref=e.target.form.elements.ref,excluded=e.target.value==='4'
+ if(excluded!==(ref.dataset.excluded==='1'||(ref.dataset.excluded==null&&a[step]?.answer===4))){
+ ref.value='';delete ref.dataset.link;ref.dataset.excluded=excluded?'1':'0'
+ if(excluded){if(el('#reviewFiles'))el('#reviewFiles').innerHTML='';ref.placeholder='Explain why this question is outside scope';ref.focus()}
+ else ref.placeholder='Evidence reference'
+ }
+ }
+ if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(f.get('answer')==='4'&&!f.get('ref').trim())return alert('Explain why this does not apply in the reference field.');a[step]={...a[step],answer:+f.get('answer'),missing:false,attachment:f.get('answer')==='4'?null:e.target.elements.ref.dataset.link||(a[step]?.ref===f.get('ref')?a[step]?.attachment:null),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
  document.querySelectorAll('.plan').forEach(form=>form.onsubmit=async e=>{e.preventDefault();let f=new FormData(form);Object.assign(a[form.dataset.index],{owner:f.get('owner').trim(),due:f.get('due')});if(!await persist())return;form.querySelector('output').textContent='Saved ✓'})
  window.scrollTo(0,0)
 }
@@ -284,9 +302,10 @@ async function account(action,args){
 }
 async function sync(save=false){
  await renew();const r=await fetch(endpoint,{method:save?'PUT':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(save?{body:JSON.stringify({version,reviews})}:{})})
- if(!r.ok)throw Error(r.status===409?'Another save changed this workspace. Reload before editing.':r.status===401?'Session expired. Sign in again.':'Unable to access this workspace. Please retry.')
+ if(!r.ok)throw Error(r.status===400?'Check the saved fields, file links and workspace size.':r.status===409?'Another save changed this workspace. Reload before editing.':r.status===401?'Session expired. Sign in again.':'Unable to access this workspace. Please retry.')
  const data=await r.json();version=data.version
  if(!save)reviews=data.reviews
+ else if(el('header b + .row + .row b'))el('header b + .row + .row b').textContent='Cloud workspace · v'+version
 }
 async function renew(){
  const refresh=sessionStorage.getItem('hunhu.refresh')
@@ -325,7 +344,7 @@ function login(mode=0){
  }
 }
 async function manage(kind){
- if(kind==='import'){if(!confirm('Copy all local reviews from this browser profile into your account? Only import your own fictional examples.'))return;let ids=new Map();reviews.push(...local().map(w=>{let k=w.orgId||w.name;if(!ids.has(k))ids.set(k,id32());return {...w,orgId:ids.get(k)}}))}
+ if(kind==='import'){if(!confirm('Copy all local reviews from this browser profile into your account? Only import your own fictional examples.'))return;if(local().some(x=>reviews.some(y=>x.name===y.name&&x.activity===y.activity))&&!confirm('Matching activities already exist. Importing will create separate copies. Continue?'))return;let ids=new Map();reviews.push(...local().map(w=>{let k=w.orgId||w.name;if(!ids.has(k))ids.set(k,id32());return {...w,orgId:ids.get(k)}}))}
  if(kind==='rename'){let n=prompt('Organisation alias',reviews[current].name);if(!n?.trim()||n.length>55)return;let a=prompt('Activity',reviews[current].activity);if(!a?.trim()||a.length>70)return;orgRows(reviews[current]).forEach(w=>w.name=n.trim());reviews[current].activity=a.trim()}
  if(kind==='delete'){if(!confirm('Delete this review and its action plan from this workspace?'))return;reviews.splice(current,1);current=0}
  if(await persist())show(0)
