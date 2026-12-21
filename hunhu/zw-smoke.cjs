@@ -47,6 +47,12 @@ assert.equal(dueState(task),'Overdue')
 task.state='Closed';assert.equal(dueState(task),'Closed')
 assert.match(appendices(w),/Run a drill/)
 assert(await persist());await sync();assert.equal(reviews[0].tasks[0].state,'Closed')
+const sample={name:'Test',activity:'Example',a:[{answer:0,ref:'file',attachment:'key'},{answer:4,ref:'reason'}]}
+questions=Array(3).fill([])
+assert.match(score(sample),/50%/)
+assert.doesNotMatch(score({...sample,a:[{answer:0,ref:'manual'}]}),/50%/)
+global.fetch=async()=>({ok:false,status:422,json:async()=>({message:'Run OCR first'})})
+await assert.rejects(tool('upload'),/Run OCR first/)
 console.log('Cloud, map, scenario and operations checks passed')
 })()`)
 
