@@ -103,7 +103,25 @@ function selectFramework(w){
  if(w?.framework!=='ZW1')return
  questions=questions.map((x,i)=>[...x.slice(0,4),x[4],['Act §§7–10','Act §§15–16','Act §§17–18','Act §§17–18,28–29','Act §7 · Guidance 6','Act §14','Act §19 · SI 155 §17','Act §25 · Guidance 8'][i]])
  for(const [topic,law,q,proof,flag] of matrix)if(!flag||w.flags?.includes(flag))questions.push([topic,q,'Zimbabwe · '+law+'. Check how this works in practice. If outside scope, explain why.',proof,'Ask the process owner to check: '+q+' Record the result using '+proof.toLowerCase()+'.',law])
- if(w.revision===2)questions.push(...supplement)
+ if([2,3].includes(w.revision))questions.push(...supplement)
+ if(w.revision===3)questions=questions.map(row=>{
+ const extra=clarifications[row[0]]
+ return extra?[row[0],extra[1],extra[2],extra[3],'Confirm the following with the process owner. '+extra[1],extra[0]]:row
+ })
+}
+const clarifications={
+ Licensing:['SI 155 §§3–8','Can you show the applicable licence category or exemption and any remaining registration duties?','Check section 8(2) separately for exempt controllers under section 8(1)(b) and (c).','DP1, licence or exemption record and registration evidence'],
+ Renewal:['SI 155 §5','Does the renewal calendar allow at least three months before expiry for the DP1 renewal process?','Check the 12-month term, fee, submission date and any licence conditions.','Licence, calendar and dated submission receipt'],
+ 'Privacy lead':['SI 155 §§10(1),12–14','Is the DPO appointed, qualified and notified on DP2, with continuing professional training?','Check appointment, certification, training and assigned functions.','DP2 receipt, appointment and training records'],
+ 'DPO changes':['SI 155 §12(3)–(5)','Are relevant contact changes and departures notified within 14 days and replacements appointed within 90 days of contract termination?','Check phone, email and physical address changes and written notices of resignation or dismissal.','Change dates, notices and replacement appointment'],
+ 'Authority notices':['Act §§20–23 · SI 155 §10(2)','Can you demonstrate required processing notifications and authorisations?','Check all processing activities, changes to indirectly collected data, intended overseas sharing and biometric or genetic processing.','Notification log, receipts and authorisation decisions'],
+ Recovery:['SI 155 §16(4)–(5) · Guidance 4','Can you restore data and access promptly after an incident and show tested improvements?','Compare actual recovery time and data loss against documented service needs.','Restore results, integrity checks and remediation log'],
+ Processors:['Act §§17–18 · SI 155 §10(4)(f)','Does each processor have a written agreement or legal instrument requiring security measures?','Check the actual services, instructions and safeguards against the agreement.','Signed terms and operating evidence'],
+ Children:['Act §26 · SI 155 §10(5)','Do you verify parental or guardian consent, conduct regular impact assessments and prevent automated decisions affecting children’s rights?','Check representation, privacy by design and default, verification efforts and system settings. Use Partly if only some measures operate.','Consent checks, impact assessment, design review and decision rules'],
+ 'Automated decisions':['Act §25 · SI 155 §10(3),(5)(f)','Do you prevent solely automated decisions with legal or similarly significant effects unless an applicable exception is documented?','Check profiling, consent or statutory authority. Apply the separate restriction for children. Human review is a suggested safeguard.','Decision inventory, exception basis and review records'],
+ 'Transfer approvals':['Act §§28–29 · SI 155 §10(2)(c)','Can you show notice to the Authority of intended overseas sharing and support for the transfer conditions?','Check destination protections and applicable conditions separately from notification.','Notification, destination review and supporting agreements'],
+ 'Follow-up':['SI 155 §17(5)','Can you respond to breach information requests within 14 days and conclude investigations and submit a report within 21 days of notification?','Track the request and notification dates separately.','Dated requests, responses and report receipt'],
+ Withdrawal:['Act §§11(2),12(2) · Guidance 2','Where consent is withdrawn, do you assess the consequences for each processing activity?','Check how recipients are informed and whether any other lawful duty applies.','Withdrawal record and follow-up checks']
 }
 const supplement=[
 ['Withdrawal','Can people withdraw consent and can you show the change reached downstream systems?','Check a fictional withdrawal across recipients.','Withdrawal log and process test','Trace the change to all relevant recipients.','Act §§10–11,14'],
@@ -188,7 +206,7 @@ async function panel(tab){
  el('#view').onsubmit=async e=>{e.preventDefault();el('#shared').textContent='';try{let x=await tool('view',{id:new FormData(e.target).get('id').trim()});el('#shared').innerHTML=x.reviews.map(w=>{selectFramework(w);return '<h2>'+safe(w.name)+' · '+safe(w.activity)+'</h2>'+w.a.map((a,i)=>a?'<p>'+safe(questions[i]?.[0])+' · '+safe(answers[a.answer])+' · '+safe(displayName(a.ref))+'</p>':'').join('')}).join('')||'No reviews';selectFramework(reviews[current]);if(x.reviewer){const owner=new FormData(e.target).get('id').trim();el('#shared').insertAdjacentHTML('beforeend','<button id=note>Leave a review note</button>');el('#note').onclick=async()=>{const note=prompt('Feedback for the workspace owner');if(note?.trim())try{await tool('note',{id:owner,note});alert('Note saved.')}catch(e){alert(e.message)}}}}catch(err){alert(err.message)}}
  }
  if(tab==='list'){
- box.innerHTML='<h1>My evidence</h1><section><p>Use fictional files only. Upload a UTF-8 text file or a text PDF (up to 60 pages) or DOCX up to 3 MB. Files are private to your account. Deleting a review leaves its files here.</p><input id=file type=file accept=".txt,.docx,.pdf"><label><input type=checkbox id=fill> Draft a new data flow after upload using Bedrock (up to 8,700 characters prioritised by activity). Select a review first.</label><button id=upload>Upload file</button></section>'+data.files.map(x=>'<section>'+optionTitle(x,data.titles)+' <button class=map>Suggest matches</button> <button class=remove>Delete file</button></section>').join('')+'<div id=matches></div><p>To compare a file with a question, open a guided review and select Check evidence.</p>'
+ box.innerHTML='<h1>My evidence</h1><section><p>Use fictional files only. Wait for the malware scan before processing. Files without a clean result are blocked. Upload a UTF-8 text file or a text PDF (up to 60 pages) or DOCX up to 3 MB. Files are private to your account. Deleting a review leaves its files here.</p><input id=file type=file accept=".txt,.docx,.pdf"><label><input type=checkbox id=fill> Draft a new data flow after upload using Bedrock (up to 8,700 characters prioritised by activity). Select a review first.</label><button id=upload>Upload file</button></section>'+data.files.map(x=>'<section>'+optionTitle(x,data.titles)+' <button class=map>Suggest matches</button> <button class=remove>Delete file</button></section>').join('')+'<div id=matches></div><p>To compare a file with a question, open a guided review and select Check evidence.</p>'
  document.querySelectorAll('.map').forEach((b,i)=>b.onclick=()=>mapping(data.files[i]))
  el('#upload').onclick=()=>{const auto=el('#fill').checked,w=reviews[current];if(auto&&!w)return show(4);upload(async file=>{if(auto&&w===reviews[current])return twin(flows(w).length,file);await panel(tab);if(reviews[current])await mapping(file)})}
  document.querySelectorAll('.remove').forEach((btn,i)=>btn.onclick=()=>{if(confirm('Permanently delete this evidence file? Linked answers will need new evidence. Saved map excerpts remain.'))tool('remove',{file:data.files[i]}).then(async()=>{for(const w of reviews)for(const a of w.a)if(a?.attachment===data.files[i])Object.assign(a,{attachment:null,ref:'',missing:true});if(await persist())panel(tab)}).catch(alert)})
@@ -198,8 +216,8 @@ async function panel(tab){
 async function upload(cb){
  let f=el('#file').files[0]
  if(!f||!f.size||f.size>3000000||!/[.](pdf|docx|txt)$/i.test(f.name))return alert('Choose a .txt, .docx or .pdf file up to 3 MB.')
- const button=el('#upload');button.disabled=true
- try{let raw=await f.arrayBuffer(),s='';for(let b of new Uint8Array(raw))s+=String.fromCharCode(b);let x=await tool('upload',{name:f.name,data:btoa(s)});if(button.isConnected)await cb(x.file)}catch(e){alert(e.message)}finally{button.disabled=false}
+ const button=el('#upload'),label=button.textContent;button.disabled=true;button.textContent='Uploading and scanning…'
+ try{let raw=await f.arrayBuffer(),s='';for(let b of new Uint8Array(raw))s+=String.fromCharCode(b);let x=await tool('upload',{name:f.name,data:btoa(s)});if(button.isConnected)await cb(x.file)}catch(e){alert(e.message)}finally{button.disabled=false;button.textContent=label}
 }
 async function checkFiles(preferred){
  const target=el('#reviewFiles'),q=questions[step][1]
@@ -271,13 +289,13 @@ function show(p){
  if(w&&[0,3].includes(p)){
  el('article').insertAdjacentHTML(p===3?'afterbegin':'beforeend',score(w)+(p===3?reportSummary(w):''))
  const covered=a.filter(r=>r&&r.answer!==4&&r.ref).length,excluded=a.filter(r=>r?.answer===4).length
- el('article').insertAdjacentHTML('afterbegin','<p class=note>'+covered+' evidence references · '+excluded+' exclusions · '+(total-done)+' unanswered. '+(w.framework==='ZW1'?'ZW1 draft · Additional topics: '+safe(w.flags.map(f=>flags[f]).join(', ')||'none'):'')+'</p>')
+ el('article').insertAdjacentHTML('afterbegin','<p class=note>'+covered+' evidence references · '+excluded+' exclusions · '+(total-done)+' unanswered. '+(w.framework==='ZW1'?'ZW1 draft · revision '+(w.revision||1)+' · Internal score only. Independent legal review pending. Additional topics: '+safe(w.flags.map(f=>flags[f]).join(', ')||'none'):'')+'</p>')
 }
  if(p===0)el('article').insertAdjacentHTML('beforeend','<div class=row>'+(w?'<button id=rename>Edit review details</button><button id=remove>Delete review</button>':'')+(token&&local().length?'<button id=copy>Import local reviews ('+local().length+')</button>':'')+'</div>')
  if(el('#rename'))el('#rename').onclick=()=>manage('rename')
  if(el('#remove'))el('#remove').onclick=()=>manage('delete')
  if(el('#copy'))el('#copy').onclick=()=>manage('import')
- if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(!f.get('activity').trim()||(!f.get('existing')&&!f.get('org')?.trim()))return alert('Enter an organisation and activity.');let parent=reviews.find(w=>w.orgId===f.get('existing'));reviews.unshift({orgId:parent?.orgId||id32(),revision:2,framework:f.get('scope'),flags:f.getAll('flag'),name:parent?.name||f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
+ if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(!f.get('activity').trim()||(!f.get('existing')&&!f.get('org')?.trim()))return alert('Enter an organisation and activity.');let parent=reviews.find(w=>w.orgId===f.get('existing'));reviews.unshift({orgId:parent?.orgId||id32(),revision:f.get('scope')==='ZW1'?3:2,framework:f.get('scope'),flags:f.getAll('flag'),name:parent?.name||f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
  if(el('#question'))el('#question').onchange=e=>{
  if(e.target.name!=='answer')return
  const ref=e.target.form.elements.ref,excluded=e.target.value==='4'
