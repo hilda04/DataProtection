@@ -1,0 +1,110 @@
+{
+  "Resources": {
+    "ScanRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "malware-protection-plan.guardduty.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ScanEvidence",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "events:PutRule",
+                    "events:DeleteRule",
+                    "events:PutTargets",
+                    "events:RemoveTargets"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*"
+                  },
+                  "Condition": {
+                    "StringLike": {
+                      "events:ManagedBy": "malware-protection-plan.guardduty.amazonaws.com"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "events:DescribeRule",
+                    "events:ListTargetsByRule"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObjectTagging",
+                    "s3:GetObjectTagging",
+                    "s3:PutObjectVersionTagging",
+                    "s3:GetObjectVersionTagging",
+                    "s3:GetObject",
+                    "s3:GetObjectVersion"
+                  ],
+                  "Resource": "arn:aws:s3:::hunhu-dev-evidence-6p7tbjkbz3fq/private/*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutBucketNotification",
+                    "s3:GetBucketNotification",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": "arn:aws:s3:::hunhu-dev-evidence-6p7tbjkbz3fq"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": "arn:aws:s3:::hunhu-dev-evidence-6p7tbjkbz3fq/malware-protection-resource-validation-object"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ScanPlan": {
+      "Type": "AWS::GuardDuty::MalwareProtectionPlan",
+      "Properties": {
+        "Role": {
+          "Fn::GetAtt": [
+            "ScanRole",
+            "Arn"
+          ]
+        },
+        "ProtectedResource": {
+          "S3Bucket": {
+            "BucketName": "hunhu-dev-evidence-6p7tbjkbz3fq",
+            "ObjectPrefixes": [
+              "private/"
+            ]
+          }
+        },
+        "Actions": {
+          "Tagging": {
+            "Status": "ENABLED"
+          }
+        }
+      }
+    }
+  }
+}
