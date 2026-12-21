@@ -47,6 +47,13 @@ assert.equal(dueState(task),'Overdue')
 task.state='Closed';assert.equal(dueState(task),'Closed')
 assert.match(appendices(w),/Run a drill/)
 assert(await persist());await sync();assert.equal(reviews[0].tasks[0].state,'Closed')
+const scope={framework:'ZW1',flags:Object.keys(flags),revision:2}
+selectFramework(scope)
+const original=questions.map(q=>q[0])
+selectFramework({...scope,revision:3})
+assert.deepEqual(questions.map(q=>q[0]),original)
+for(const title of Object.keys(clarifications))assert(original.includes(title),title)
+assert.match(questions.find(q=>q[0]==='Children')[5],/10[(]5[)]/)
 const sample={name:'Test',activity:'Example',a:[{answer:0,ref:'file',attachment:'key'},{answer:4,ref:'reason'}]}
 questions=Array(3).fill([])
 assert.match(score(sample),/50%/)
