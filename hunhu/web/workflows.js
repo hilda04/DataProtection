@@ -38,7 +38,7 @@ function assessDelta(v,next){
  return changes
 }
 function twin(n=0,fromFile=''){
- let w=reviews[current];if(!w)return show(4)
+ let w=reviews[current];if(!w)return show(4);activate('mapNav')
  const list=flows(w),selected=list[n],v=selected?.v||['','','','','',''],all=routes(w)
  const inputs=values=>fields.map((s,i)=>'<label>'+s+'<input required maxlength=90 name=f'+i+' '+(i===4?'type=number min=0 max=1200':i===5?'pattern="yes|no" placeholder="yes or no"':'pattern=".*\\S.*"')+' value="'+safe(values[i])+'"></label>').join('')
  el('article').innerHTML='<small>'+safe(w.name)+' · '+all.length+' flows</small><h1>Organisation map</h1><section><p>Select a node to trace its connections. Lime highlights shared nodes. Names must match exactly.</p>'+diagram(w)+'</section><section><div class=row><h2>'+safe(w.activity)+' · '+(selected?'Flow '+(n+1):'New flow')+'</h2><button onclick="twin('+list.length+')">+ Add flow</button></div>'+(token?'<button id=prefill>Fill from uploaded evidence</button><div id=sources></div>':'')+'<div id=proof></div><form id=baseline><div class=pair>'+inputs(v)+'</div><button class=primary>Confirm current flow</button></form></section>'+(selected?'<section><h2>Test a proposed change</h2><p>Edit one or more values. The saved baseline stays unchanged.</p><form id=proposal><div class=pair>'+inputs(v)+'</div><button class=primary>Compare scenarios</button></form><div id=outcome></div></section>':'')+scenarioLog(w)
@@ -48,24 +48,25 @@ function twin(n=0,fromFile=''){
  paint()
  if(token)el('#prefill').onclick=async()=>{try{
  const {files,titles}=await tool('list')
- el('#sources').innerHTML=files.length?'<select id=sourceFile aria-label="Evidence">'+files.map(f=>'<option value="'+safe(f)+'">'+optionTitle(f,titles)+'</option>').join('')+'</select><button id=extract>Extract draft with AI</button><p>Uses the first 8,700 characters. Check source coverage before confirming.</p>':'<button onclick="panel(&quot;list&quot;)">Upload your first document</button>'
+ el('#sources').innerHTML=files.length?'<select id=sourceFile aria-label="Evidence">'+files.map(f=>'<option value="'+safe(f)+'">'+optionTitle(f,titles)+'</option>').join('')+'</select><button id=extract>Extract draft with AI</button><p>Uses up to 8,700 characters prioritised by activity. Check source coverage before confirming.</p>':'<button onclick="panel(&quot;list&quot;)">Upload your first document</button>'
  if(fromFile&&el('#sourceFile'))el('#sourceFile').value=fromFile
  if(files.length)el('#extract').onclick=async e=>{e.target.disabled=true
- try{const baseline=el('#baseline');let file=el('#sourceFile').value,x=await tool('draft',{file});if(el('#baseline')!==baseline)return
+ try{const baseline=el('#baseline');let file=el('#sourceFile').value,x=await tool('draft',{file,activity:w.activity});if(el('#baseline')!==baseline||el('#sourceFile').value!==file)return
  proof={file,name:x.name,fields:x.fields};x.fields.forEach((f,i)=>el('#baseline').elements['f'+i].value=f.value);paint();if(x.warning)alert(x.warning)
- }catch(err){alert(err.message)}finally{e.target.disabled=false}}
+ }catch(err){alert('Your file is in My evidence. Draft unavailable. '+err.message)}finally{e.target.disabled=false}}
  if(fromFile&&el('#extract')){fromFile='';el('#extract').click()}
  }catch(err){alert(err.message)}}
  if(fromFile&&token)el('#prefill').click()
  const read=e=>{e.preventDefault();let d=new FormData(e.target);return fields.map((_,i)=>d.get('f'+i).trim())}
  el('#baseline').onsubmit=async e=>{
- const next=read(e);w.flows=list;list[n]={id:selected?.id||id32(),v:next,proof,when:new Date().toISOString()};w.flow=list[0].v
+ const next=read(e);if(next.some(x=>!x))return alert("Complete all six fields first.");w.flows=list;list[n]={id:selected?.id||id32(),v:next,proof,when:new Date().toISOString()};w.flow=list[0].v
  if(await persist())twin(n)}
+ if(selected)el('#proposal').oninput=()=>el('#outcome').replaceChildren()
  if(selected)el('#proposal').onsubmit=e=>{
  const next=read(e),changes=assessDelta(v,next),linked=all.filter(x=>x.f.v[2]===v[2]&&x.f!==selected)
  let out=el('#outcome')
  out.innerHTML=changes.length?'<h2>Impact review</h2>'+changes.map(([i,t])=>'<div class=flow><b>'+fields[i]+' · '+safe(v[i])+' → '+safe(next[i])+'</b><p>'+safe(t)+'</p></div>').join('')+'<p>Other flows using '+safe(v[2])+': '+(linked.map(x=>safe(x.r.activity)).join(', ')||'none')+'</p><p>Alternative: keep the existing system, limit inputs and require human approval before any automated decision.</p><button id=plan>Save comparison and create follow-ups</button>':'<p>Nothing changed.</p>'
- if(changes.length)el('#plan').onclick=async()=>{let s={id:id32(),before:v,after:next,when:new Date().toISOString(),changes}
+ if(changes.length)el('#plan').onclick=async()=>{el("#plan").disabled=true;let s={id:id32(),before:v,after:next,when:new Date().toISOString(),changes}
  ;(w.scenarios??=[]).push(s);for(let [i,t] of changes)addTask(w,'Change review',fields[i]+' · '+t,s.id)
  if(await persist())operations()}
  }
@@ -80,14 +81,14 @@ function addTask(w,type,title,source='',owner='',due=''){
 }
 function dueState(t){return t.state==='Closed'?'Closed':!t.due?'Set a date':t.due<new Date(Date.now()+7200000).toISOString().slice(0,10)?'Overdue':t.state}
 function workList(w){return orgRows(w).flatMap(r=>(r.tasks||[]).map(t=>({r,t}))).sort((a,b)=>(a.t.due||'9999').localeCompare(b.t.due||'9999'))}
-function operations(){
- const w=reviews[current];if(!w)return show(4)
+function operations(active='Open cases'){
+ const w=reviews[current];if(!w)return show(4);activate('opsNav')
  const rows=workList(w)
  el('article').innerHTML='<small>'+safe(w.name)+' · All activities</small><h1>Privacy operations</h1><p>Manage requests, incidents and reviews here. Dates are internal targets. No notifications or filings are sent.</p><section><h2>New case · '+safe(w.activity)+'</h2><form id=caseform><label>Category<select name=type>'+categories.map(x=>'<option>'+x+'</option>').join('')+'</select></label><p id=hint></p><label>Case reference and summary<input name=title required maxlength=200 placeholder="Use an alias, without personal details"></label><div class=pair><label>Responsible role<input name=owner required maxlength=60></label><label>Internal target<input type=date required name=due></label></div><button class=primary>Open case</button></form></section><div class=row><h2>Case register</h2><select id=filter aria-label="Filter cases"><option>Open cases</option><option>Overdue</option><option>Closed</option><option>All</option></select></div><div id=register></div>'
  const form=el('#caseform')
  form.elements.type.onchange=()=>el('#hint').textContent=guidance[form.elements.type.selectedIndex]
  form.elements.type.onchange()
- form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);addTask(w,d.get('type'),d.get('title'),'',d.get('owner'),d.get('due'));if(await persist())operations()}
+ form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);if(!d.get('title').trim()||!d.get('owner').trim())return alert('Enter a case summary and responsible role.');addTask(w,d.get('type'),d.get('title'),'',d.get('owner'),d.get('due'));if(await persist())operations()}
  const paint=()=>{
  let filter=el('#filter').value
  el('#register').innerHTML=rows.map(({r,t},i)=>{
@@ -95,12 +96,12 @@ function operations(){
  return '<section><small>'+safe(r.activity)+' · '+safe(t.type)+'</small><h2>'+safe(t.title)+'</h2>'+tag(safe(dueState(t)))+'<p>'+safe(guidance[categories.indexOf(t.type)])+'</p><form class=editTask data-i="'+i+'"><div class=pair><label>Responsible role<input required maxlength=60 name=owner value="'+safe(t.owner)+'"></label><label>Target<input required type=date name=due value="'+safe(t.due)+'"></label></div><label>Status<select name=state>'+['Open','In review','Closed'].map(x=>'<option '+(t.state===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Update or closure evidence<input name=note maxlength=220 required></label><button>Record update</button></form>'+t.log.map(x=>'<p>'+safe(x)+'</p>').join('')+'</section>'
  }).join('')||'<section>No matching cases.</section>'
  document.querySelectorAll('.editTask').forEach(f=>f.onsubmit=async e=>{e.preventDefault();let d=new FormData(f),t=rows[f.dataset.i].t
- if(!d.get('note').trim())return alert('Record a review note first.')
+ if(!d.get('owner').trim())return alert('Enter a responsible role.');if(!d.get('note').trim())return alert('Record a review note first.')
  for(let k of ['owner','due','state'])t[k]=d.get(k)
- t.log.push(new Date().toISOString().slice(0,10)+' · '+t.state+' · '+t.owner+' · '+d.get('note').trim())
- if(await persist())operations()})
+ t.log.push(new Date(Date.now()+7200000).toISOString().slice(0,10)+' · '+t.state+' · '+t.owner+' · '+d.get('note').trim())
+ if(await persist())operations(filter)})
  }
- el('#filter').onchange=paint;paint()
+ el('#filter').value=active;el('#filter').onchange=paint;paint()
 }
 function summaryPanel(w){
  const rows=workList(w).filter(x=>x.t.state!=='Closed'),late=rows.filter(x=>dueState(x.t)==='Overdue')
