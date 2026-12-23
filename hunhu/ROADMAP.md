@@ -81,3 +81,14 @@ Open work includes independent release checks from release 12, validation agains
 Deployed to Amplify dev. Each route has its own named destination, details, editing and proposed-change controls. The empty page offers an unsaved fictional example. Route creation supports evidence selection and direct scan-gated upload, an editable summary and manual entry. Optional parentId links onward destinations within one activity. The interface blocks deleting a source while dependent routes exist. Existing routes stay unlinked unless a new onward route is recorded. The map represents user-confirmed records only.
 
 Hosted HTML and JS matched the build. The simulated suite passed. Authenticated map-smoke.cjs passed against the deployment in Chromium with fresh synthetic accounts, including a 390px viewport, example cancellation, manual save, reload, onward transfer, filtering, editing, saved what-if comparison, source removal guard, printable section, removal and document draft cancellation. The prior three browser suites received selector updates and syntax checks only this release. Use fresh synthetic QA identities per suite. Keep fictional-only and prior independent review gates.
+
+
+## 23 December 2026 | Dev release 15, project privacy impact assessments
+
+Amplify dev and hunhu-accounts-dev updated. Deploy accounts.json first. Include web/index.html, web/workflows.js and web/pia.js together in the existing frontend package. Keep prior assets. No Excel dependency or workbook upload. Scope is private to the signed-in account. Starting from a data route or proposal copies a snapshot. Changes are independent thereafter.
+
+The 12 screening prompts support a reasoned screen-only decision for all No answers. Any Yes, including overseas transfers, creates a treatment entry and requires a full assessment. Includes need, information flows, consultation, 10 individual risks, 31 compliance questions, six organisational risks, alternatives, safeguards, owners, due dates and four manual decision references. Locked records support new revisions and print to PDF. No electronic signature verification, automated approval delivery, shared editing or legal certification. Use fictional details only pending independent validation.
+
+Run node pia-unit.cjs from hunhu. For pia-smoke.cjs use two fresh synthetic QA identities in TEST_USERS as for map-smoke.cjs, playwright-core 1.50.1 and @sparticuz/chromium 133.0.0. Check the out file ends in PASS. Remove synthetic records and users afterwards.
+
+Unit checks passed for each trigger. Signed-in Chromium passed screening, revision to full PIA, draft resume, compliance treatment, PDF generation, decision locking, account list separation, mobile width and reopening. Hosted assets matched the release.
