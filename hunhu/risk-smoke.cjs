@@ -19,7 +19,11 @@ async function run(){
  return p}
  const p=await login(users[0]);pass('login')
  let click=s=>p.locator(s).first().click()
- step='types';await click('#riskNav');await p.waitForSelector('#newRisk');assert.equal(await p.locator('.rCard').count(),10)
+ step='self'
+ await click('#selfNav');await p.getByRole('button',{name:'Quick check',exact:true}).click()
+ async function create(n){await p.fill('#start [name=org]',n);await p.fill('#start [name=activity]','Registration');await p.click('#start button.primary');await p.waitForSelector('#question')}
+ assert.equal(await p.inputValue('#start [name=scope]'),'quick');await create('Alpha Clinic');pass('self')
+ step='types';await click('#riskNav');await p.waitForSelector('#newRisk');assert.equal(await p.locator('.rCard').count(),35);await p.selectOption('#groupType','Privacy');assert.equal(await p.locator('.rCard:visible').count(),5);await p.selectOption('#groupType','');await p.check('#signals input[value="7"]');assert.equal(await p.locator('#recommended button').count(),4);pass('library')
  step='brand';await click('#ra summary')
  const img=await p.evaluate(()=>{let c=document.createElement('canvas');c.width=800;c.height=100;c.getContext('2d').fillText('Test clinic',30,40);return c.toDataURL().split(',')[1]})
  await p.setInputFiles('#logo',{name:'Synthetic.png',mimeType:'image/png',buffer:Buffer.from(img,'base64')});await click('#storeBrand');await p.waitForSelector('#ra .rb',{state:'attached'});pass('brand')
@@ -32,9 +36,11 @@ async function run(){
  await click('#accept0');while(await p.locator('#skip0').count())await click('#skip0');pass('AI')
  }else{pass('manual-fallback');await click('#add');await field('risk','Outage');await field('action','Test backups');await field('background','A clinic');await field('objectives','Improve bookings')}
  step='register';await click('#add');await click('#del1')
- for(let [k,v] of Object.entries({name:'Clinic launch',org:'Clinic',lead:'Sponsor',owner:'Operations',responsible:'IT',due:'2027-02-01',emails:users[1].email}))await field(k,v)
+ for(let [k,v] of Object.entries({name:'Clinic launch',lead:'Sponsor',owner:'Operations',responsible:'IT',due:'2027-02-01',emails:users[1].email}))await field(k,v)
  for(let [k,v] of Object.entries({p:'4',i:'5',rp:'2',ri:'3'}))await p.selectOption('[data-k="'+k+'"]',v)
  assert((await p.innerText('.levels')).includes('Very high'))
+ for(let i=0;i<3;i++){await p.selectOption('[data-check="'+i+'"] select','Supported');await p.fill('[data-check="'+i+'"] textarea','Test record')}
+ await field('conclusion','Review before launch');await p.selectOption('[data-k=outcome]','Proceed with conditions')
  await click('#save');await p.waitForFunction(()=>document.querySelector('#saveStatus').textContent.includes('version'))
  await click('#back');await click('#row0');await click('#submit')
  step='submission';code=await p.inputValue('#code');pass('resume-submit')
@@ -44,6 +50,15 @@ async function run(){
  step='signature';await q.waitForSelector('#approve',{state:'detached'});await click('#refresh');await p.waitForSelector('#revise')
  assert((await p.innerText('#rPaper')).includes('Approved'));assert.equal(await p.locator('#rPaper img').count(),1)
  assert((await p.pdf({format:'A4'})).length>15000);pass('approved-pdf')
+ step='clients'
+ await click('#piaNav');await click('#newPIA');await p.fill('#p_name','Alpha PIA');await click('#piSave');await p.waitForFunction(()=>document.querySelector('#piMsg').textContent.startsWith('Saved'))
+ await p.getByRole('button',{name:'Add client or activity'}).click();await create('Beta Clinic')
+ await click('#riskNav');await p.waitForSelector('#newRisk');assert.equal(await p.locator('#row0').count(),0);assert.equal(await p.locator('#ra .rb').count(),0)
+ await click('#piaNav');await p.waitForSelector('#newPIA');assert.equal(await p.locator('[data-open]').count(),0);pass('separation')
+ step='portfolio';await p.locator('nav summary').filter({hasText:'DPO services'}).click();await click('#portfolioNav');await p.waitForSelector('.prClient')
+ step='both-clients';assert.equal(await p.locator('.prClient').count(),2);await p.fill('#clientSearch','Alpha');step='filter';assert.equal(await p.locator('.prClient').count(),1);await click('.prClient summary');step='PIA-summary'
+ assert((await p.innerText('.prClient')).includes('Alpha PIA'));step='risk-summary';assert((await p.innerText('.prClient')).includes('Clinic launch'))
+ await p.locator('.prClient').getByRole('button',{name:'Assessments',exact:true}).click();await click('#row0');pass('portfolio')
  await click('#revise');await p.waitForSelector('#save');assert.equal(errors.length,0);pass('PASS')
  }finally{await b.close()}}
 run().catch(e=>{pass('FAIL-'+step+'-'+e.name+'-'+(errors[0]||'none')+'-'+alerts.length);process.exitCode=1})
