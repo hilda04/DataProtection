@@ -453,6 +453,7 @@ async function home(){
  if(!here.isConnected)return
  set('<small>Assessments · '+e(reviews[current]?.name||'Independent records')+'</small><h1>Assessment library</h1><p>Choose a review, upload a business requirements document (BRD) or start manually, then agree actions and collect signatures. Use fictional data only.</p>'+
  '<div class=row>'+button('newRisk','Browse templates',true)+button('privacy','Privacy impact assessment')+button('openReview','Review with a code')+'</div>'+
+ '<section><small>Versioned assessments</small><h2>Start a guided assessment</h2><p>Use linked records, evidence checks and versioned scoring. Choose a template below, or use the original quick workflows further down.</p><label>Standard template<select id=standard18>'+library.map(([name],i)=>'<option value="'+i+'">'+(name==='Due diligence'?'Third-party risk assessment':e(name))+'</option>').join('')+'</select></label>'+button('use18','Start guided assessment',true)+button('custom18','Manage templates')+button('mine18','My assessments')+'</section>'+
  '<section><h2>Saved risk assessments</h2>'+ (rows.map((r,i)=>'<div class="row rLine"><div><b>'+e(r.name)+'</b><br>'+e(r.kind)+' · '+new Date(r.updated).toLocaleDateString('en-GB')+'</div>'+badge(r.state)+button('row'+i,r.state==='Draft'?'Resume':'View record')+'</div>').join('')||'<p>No projects yet. Choose a type below to start.</p>')+'</section>'+
  '<details><summary>Company letterhead · '+(brand?'Saved':'Optional')+'</summary><p>Use a wide PNG or JPEG header up to 3 MB. It appears on the first page of printed reports for '+e(reviews[current]?.name||'independent records')+', including privacy reviews. Submitted risk reports retain their original header.</p>'+(brand?'<img class=rb src="'+e(brand)+'">':'')+'<input type=file id=logo accept="image/png,image/jpeg">'+button('storeBrand','Save letterhead')+(brand?button('removeBrand','Remove'):'')+'</details>'+
  '<section class=rCall><h2>Which assessments should I run?</h2><p>Choose what applies. These are starting points for discussion, not a legal determination.</p><div id=signals class=rGrid>'+signals.map(([label],i)=>'<label><input type=checkbox value="'+i+'"> '+label+'</label>').join('')+'</div><div id=recommended role=status></div></section>'+
@@ -462,6 +463,7 @@ async function home(){
  $('#recommended').innerHTML=[...chosen].map(n=>button('rec'+library.findIndex(t=>t[0]===n),e(n))).join(' ')
  chosen.forEach(n=>{let i=library.findIndex(t=>t[0]===n);$('#rec'+i).onclick=()=>$('#type'+i).click()})
  }
+ bind('use18',()=>Engine.useStandard(+$('#standard18').value));bind('custom18',()=>Engine.open('Builder'));bind('mine18',()=>Engine.open('My'))
  const filter=()=>{let n=0;library.forEach((t,i)=>{let visible=(!$('#groupType').value||$('#groupType').value===t[3])&&t.join(' ').toLowerCase().includes($('#searchTypes').value.trim().toLowerCase());$('#type'+i).hidden=!visible;if(visible)n++});$('#found').textContent=n?n+' templates · Choose one to start':'No matches. Change the category or search term.'}
  $('#searchTypes').oninput=filter;$('#groupType').onchange=filter;filter()
  bind('type'+types.length,()=>PIA.home());bind('type'+(types.length+1),()=>Practice.begin('ZW1'))
@@ -594,5 +596,5 @@ function report(preview=false){
 }
 window.addEventListener('beforeunload',ev=>{if(dirty&&root?.isConnected){ev.preventDefault();ev.returnValue=''}})
 document.addEventListener('click',ev=>{if(dirty&&root?.isConnected&&ev.target.closest('nav button,header button')){if(!confirm('Leave this assessment without saving changes?')){ev.preventDefault();ev.stopImmediatePropagation()}else dirty=false}},true)
-return {home,loadBrand,leave}
+return {home,loadBrand,leave,catalog:()=>library}
 })()

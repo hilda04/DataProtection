@@ -280,5 +280,5 @@ document.addEventListener('click',e=>{
  if(!root()||!e.target.closest('header,aside'))return
  if(currentPIA?.busy||currentPIA?.dirty&&!confirm('Leave without saving these changes?')){e.preventDefault();e.stopImmediatePropagation()}
 },true)
-return {home,start,sets,issues,screenDone,short,invalid,report}
+return {home,start,catalog:()=>sets.slice(1).map((a,i)=>[steps[i+1],a.map(k=>prompts[k])]),sets,issues,screenDone,short,invalid,report}
 })()

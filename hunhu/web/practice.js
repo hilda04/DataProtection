@@ -1,19 +1,21 @@
 window.Practice=(()=>{
 const e=x=>safe(x),btn=(text,handler,id='')=>'<button '+(id?'id="'+id+'"':'')+' onclick="'+handler+'">'+text+'</button>'
 function nav(p){
+ const go=(k,label)=>btn(label,"Engine.open('"+k+"')",'eng'+k)
  const group=(title,items,open=true)=>'<details '+(open?'open':'')+'><summary>'+title+'</summary>'+items+'</details>'
  const links=[['Client portfolio','Practice.portfolio()','portfolioNav'],['Deadlines & calendar','desk()','deskNav'],['Privacy operations','operations()','opsNav'],['Data map & simulations','twin()','mapNav']]
  const modules=['Individual requests','Incidents','Supplier reviews','Retention reviews','Change reviews','Policy reviews']
  const block=links.map(a=>btn(...a)).join('')+modules.map((x,i)=>btn(x,'Practice.caseType('+i+')')).join('')
  el('nav').innerHTML=group('Workspaces',btn('Overview','show(0)','overviewNav')+btn('Company self-assessment','Practice.self()','selfNav')+btn('Add client or activity','show(4)')+btn('Workspace access','panel(\'team\')','team'))+
  group('DPO services',block,sessionStorage.getItem('practiceView')==='dpo')+
- group('Assessments',btn('Assessment library','Risk.home()','riskNav')+btn('Privacy impact (PIA)','PIA.home()','piaNav')+btn('Guided privacy review','show(1)','guidedNav')+btn('Action plan','show(2)','actionNav')+btn('Privacy report','show(3)','reportNav'))+
- group('Resources',btn('My evidence','panel(\'list\')','list')+btn('Privacy library','panel(\'library\')','library')+btn('Save history','panel(\'history\')','history')+btn('School simulator demo','demo()'))
+ group('Assessments',btn('Assessment library','Risk.home()','riskNav')+go('My','My assessments')+go('Builder','Template builder')+go('Completed','Completed assessments')+btn('Privacy impact (PIA)','PIA.home()','piaNav')+btn('Guided privacy review','show(1)','guidedNav')+btn('Action plan','show(2)','actionNav')+btn('Privacy report','show(3)','reportNav'))+
+ group('Risk management',go('Risk','Enterprise risk register')+go('Control','Controls library')+go('Action','Action tracker')+go('Directory','Organisation directory'))+
+ group('Resources',go('Evidence','Evidence library')+btn('My evidence','panel(\'list\')','list')+btn('Privacy library','panel(\'library\')','library')+btn('Save history','panel(\'history\')','history')+btn('School simulator demo','demo()'))
  const active=el('#'+['overviewNav','guidedNav','actionNav','reportNav'][p]);if(active)active.classList.add('active')
  let sel=el('header select')
  if(sel){
  sel.insertAdjacentHTML('beforeend','<option value="-1" '+(current<0?'selected':'')+'>Independent records</option>')
- sel.onchange=()=>{if(!Risk.leave()){sel.value=current;return}pick(+sel.value)}
+ sel.onchange=()=>{if(!Risk.leave()||!Engine.leave()){sel.value=current;return}pick(+sel.value)}
  }
  Risk.loadBrand().catch(()=>{})
 }
