@@ -76,7 +76,7 @@ function routeDetails(n,notice=''){
  '<section class=routeCard>'+routeGraphic(v,src)+'<p>Information about <b>'+safe(v[0])+'</b> is held in <b>'+safe(v[2])+'</b> for '+safe(monthsText(v[4]))+'. '+(v[5]==='yes'?'AI makes decisions in this process.':'No AI decisions are recorded.')+'</p>'+
  '<div class=routeActions><button class=primary id=testChange onclick="simulateRoute('+n+')">Test a change</button><button onclick="editRoute('+n+')">Edit route</button><button id=nextDestination onclick="routeAction('+current+','+n+',&quot;next&quot;)">+ Add next destination</button></div></section>'+
  (src||children.length?'<section><h2>Connected destinations</h2>'+[...(src?[src]:[]),...children].map(c=>'<button onclick="routeDetails('+list.indexOf(c)+')">'+(c===src?'From ':'To ')+safe(c.v[2])+' · '+safe(c.v[3])+'</button> ').join('')+'</section>':'')+
- '<section><h2>What needs checking?</h2><p>Check whether the data is necessary, the supplier is suitable and the retention period is justified.</p>'+impactText(f.impact)+'<div class=routeActions><button id=impactCurrent>Review current impact</button><button id=supplierCase>Review supplier</button><button id=retentionCase>Review retention</button></div></section>'+
+ '<section><h2>What needs checking?</h2><p>Check whether the data is necessary, the supplier is suitable and the retention period is justified.</p>'+impactText(f.impact)+'<div class=routeActions><button id=impactCurrent>Review current impact</button><button id=fullPIA>Start full PIA</button><button id=supplierCase>Review supplier</button><button id=retentionCase>Review retention</button></div></section>'+
  (f.proof?'<details class=helpMap><summary>Original evidence · '+safe(f.proof.name)+'</summary>'+quotes(f.proof)+'</details>':'')+
  scenarioLog(w,true,f.id)+'<details class=helpMap><summary>Remove this route</summary><p>'+(children.length?'Remove onward destinations first.':'This removes the current route and its impact assessment. Past comparisons, cases and uploaded files remain.')+'</p><button id=removeRoute '+(children.length?'disabled':'')+'>Remove route</button></details>')
  impactButtons(w,f,n)
@@ -192,7 +192,7 @@ function simulateRoute(n){
  }
  }
 }
-function scenarioLog(w,edit=false,flowId=null){return (w.scenarios||[]).slice().reverse().map((s,j)=>flowId&&s.flowId!==flowId?'':'<section><small>Scenario · '+safe(s.when.slice(0,10))+'</small>'+s.changes.map(([i,t])=>'<p><b>'+safe(fields[i])+'</b> '+safe(s.before[i])+' → '+safe(s.after[i])+' · '+safe(t)+'</p>').join('')+projection(s.forecast)+impactText(s.impact)+(edit?'<button data-impact="'+(w.scenarios.length-1-j)+'">Assess this proposal</button>':'')+'</section>').join('')}
+function scenarioLog(w,edit=false,flowId=null){return (w.scenarios||[]).slice().reverse().map((s,j)=>flowId&&s.flowId!==flowId?'':'<section><small>Scenario · '+safe(s.when.slice(0,10))+'</small>'+s.changes.map(([i,t])=>'<p><b>'+safe(fields[i])+'</b> '+safe(s.before[i])+' → '+safe(s.after[i])+' · '+safe(t)+'</p>').join('')+projection(s.forecast)+impactText(s.impact)+(edit?'<button data-impact="'+(w.scenarios.length-1-j)+'">Assess this proposal</button> <button data-pia="'+(w.scenarios.length-1-j)+'">Start full PIA</button>':'')+'</section>').join('')}
 
 const categories=['Individual request','Incident','Supplier review','Retention review','Change review','Policy review']
 const guidance=['Confirm identity, scope and applicable response date. Record the outcome.','Contain exposure, preserve the timeline and escalate to your privacy lead immediately. Review reporting duties separately.','Check the agreement, processing location and safeguards before approval.','Check the trigger, exceptions and legal holds. Record how disposal was confirmed.','Document the risks, alternatives and approval decision.','Confirm the policy owner, version, approval and next review.']
@@ -298,6 +298,8 @@ function impactEditor(w,obj,v,back){
  }
 }
 function impactButtons(w,selected,n){
+ if(selected)el('#fullPIA').onclick=()=>PIA.start(w,selected)
+ document.querySelectorAll('[data-pia]').forEach(b=>b.onclick=()=>PIA.start(w,w.scenarios[+b.dataset.pia]))
  if(selected){
  el('#supplierCase').onclick=()=>operations('Open cases',{type:'Supplier review',f:selected})
  el('#retentionCase').onclick=()=>operations('Open cases',{type:'Retention review',f:selected})
