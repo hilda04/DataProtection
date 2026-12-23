@@ -92,3 +92,14 @@ The 12 screening prompts support a reasoned screen-only decision for all No answ
 Run node pia-unit.cjs from hunhu. For pia-smoke.cjs use two fresh synthetic QA identities in TEST_USERS as for map-smoke.cjs, playwright-core 1.50.1 and @sparticuz/chromium 133.0.0. Check the out file ends in PASS. Remove synthetic records and users afterwards.
 
 Unit checks passed for each trigger. Signed-in Chromium passed screening, revision to full PIA, draft resume, compliance treatment, PDF generation, decision locking, account list separation, mobile width and reopening. Hosted assets matched the release.
+
+
+## 23 December 2026 | Dev release 16, Assessments
+
+Amplify dev job 16 succeeded. Update hunhu-accounts-dev from accounts.json then stage all four files in builds/site/ (index.html, risk.js, pia.js and workflows.js). Keep the existing table and JWT authorizer. No new permanent service. Development use only, synthetic inputs.
+
+Assessments offers ten starting points with distinct prompts and AI focus on a common 5 x 5 risk workflow. Privacy impact assessments retain the separate screening and privacy workflow. Accept, edit or dismiss individual BRD suggestions. The first 12,000 normalised extracted characters go through the existing shared AI allowance after a clean scan. Exact excerpts are checked against the source, but the risk and action remain unverified hypotheses. The source is stored in My evidence under the selected client or account. Report excerpts persist independently of the file. No internal company thresholds or example files are bundled.
+
+Save a PNG or JPEG banner under Company letterhead. Default applies account-wide on the first page of printed reports. Confirm the client first. Risk sign-off freezes a snapshot including the selected header. Initiator manually shares owner/id code with 1 to 6 verified accounts named by email. Review with a code requires a matching verified email. No automatic email, certificate or independent signature verification. Reviewers see the register and extracts, not the underlying file. All must approve. A return locks the record. Start a new revision for fresh signatures. Separate legal and security review still required.
+
+From hunhu run python risk-unit.py, node pia-unit.cjs and node zw-smoke.cjs web/index.html. For risk-smoke.cjs use the isolated two-user procedure from release 15 with a fresh pair. Check out ends in PASS and includes AI. Clean up users and evidence afterwards. All passed, including mobile sign-off and PDF generation in authenticated Chromium. Direct synthetic Lambda checks confirmed an unassigned user was refused, the record locked, and a clean BRD yielded five matching suggestions. No live company documents used for QA.
