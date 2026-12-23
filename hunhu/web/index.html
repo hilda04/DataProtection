@@ -45,7 +45,7 @@ form input:not([type=radio]){display:block;width:100%;max-width:600px;margin:7px
 #piMsg{color:#275848;font-size:14px}#piRoot details button{display:block;text-align:left;margin:7px 0}
 @media print{.piActions,.piNav,#piRoot button{display:none!important}.piLine,.piBlock{break-inside:avoid}.piReport h2,.piReport h3{break-after:avoid}#piRoot section{break-inside:auto;border:0;padding:0}}
 #letter{display:none}#ra{overflow-wrap:anywhere}#ra h1{margin:18px 0}#ra label{display:block;font-weight:600;margin:10px 0;min-width:0}#ra input:not([type=checkbox]),#ra textarea,#ra select{display:block;width:100%;max-width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid #bfd4cc;border-radius:8px;margin:6px 0;color:inherit;background:white}#ra button{margin:5px 0}#ra .rCard{text-align:left;line-height:1.7;padding:20px;border-radius:14px}#ra .rCard b{font-size:18px}#ra .rCard:hover{border-color:#156455}#ra summary{cursor:pointer;font-weight:bold}#ra .rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:6px 18px}#ra .rCall{background:#e9f3ed;border-radius:12px;padding:18px;margin:12px 0}#ra .rLine{border-top:1px solid #dae4de;padding:9px 0}.rb,#letter{max-width:100%;width:100%;max-height:150px;object-fit:contain;object-position:left}#ra blockquote{margin:12px 0;border-left:3px solid #659484;padding-left:12px;color:#42675c}.rate{display:inline-block;font-size:13px;border-radius:5px;padding:4px 7px;white-space:nowrap}.r1{background:#dbf0dc}.r2{background:#fff2bf}.r3{background:#ffdfc1}.r4{background:#ffc9c9;color:#802121}#rPaper p{white-space:pre-line}#rPaper table{width:100%;font-size:13px}#rPaper td{text-align:center}#rPaper h2{margin-top:22px}
-@media print{#letter[src]{display:block;padding:0 4%}body:has(#rPaper) #letter,#ra .noPrint{display:none!important}#rPaper section{break-inside:avoid}#rPaper table,#rPaper .rate{font-size:9pt}#rPaper .rate{padding:1px}#rPaper .rb{max-height:32mm}#ra{print-color-adjust:exact}#rPaper h3{break-after:avoid}}</style><script src="risk.js"></script><script src="pia.js"></script><script src="workflows.js"></script><script>
+@media print{#letter[src]{display:block;padding:0 4%}body:has(#rPaper) #letter,#ra .noPrint{display:none!important}#rPaper section{break-inside:avoid}#rPaper table,#rPaper .rate{font-size:9pt}#rPaper .rate{padding:1px}#rPaper .rb{max-height:32mm}#ra{print-color-adjust:exact}#rPaper h3{break-after:avoid}}nav details{border-top:1px solid #ffffff24;padding:7px 0}nav details summary{color:#c2ddcc;padding:9px;font-size:13px;font-weight:650;cursor:pointer}nav details button{padding:8px 12px 8px 19px;margin:1px 0}nav details button:hover{background:#295b50}nav details button.active{color:#163f34;background:#d9f497}aside strong{margin-bottom:16px}.prWelcome{border-radius:16px;background:#e6f0e8;padding:20px;margin-bottom:18px}.prWelcome h2{margin:3px 0}.prGrid{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}.prGrid section{margin:14px 0}.prClient{border-left:4px solid #387659;overflow-wrap:anywhere}.prClient details{background:#f3f7f4;border-radius:8px;margin:12px 0;padding:12px}.prClient summary,.prGrid summary{cursor:pointer}.prClient p{margin-top:10px}#ra .rCard{border-top:3px solid #629675}#ra .rCard small{color:#477862;display:block;margin-bottom:5px}#ra [hidden]{display:none!important}#ra details{margin:12px 0}#ra .proofCheck{background:#f5f8f4;padding:14px;margin:10px 0;border-radius:12px}#ra .proofCheck textarea{min-height:65px}#ra .rGrid{align-items:stretch}#ra .rGrid button{overflow-wrap:anywhere}#portfolio input{max-width:100%}#portfolio select{max-width:100%}@media(max-width:850px){nav:has(details){display:grid;grid-template-columns:1fr 1fr;align-items:start;max-height:286px;overflow:auto}nav details button{white-space:normal;max-width:100%;font-size:13px;padding:7px}nav details summary{padding:6px}header select{max-width:75vw}.prGrid section{margin:0}.prGrid{margin:14px 0}}@media print{.prWelcome{display:none}}</style><script src="practice.js"></script><script src="risk.js"></script><script src="pia.js"></script><script src="workflows.js"></script><script>
 const names=['Overview','Assessment','Evidence','Data map','Simulator','Actions','Report','Knowledge base']
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 4h16v17H4z M7 12l3 3 7-7','M2 5h8l2 3h10v12H2z','M3 3h6v6H3z M15 15h6v6h-6z M6 9v9h9 M9 6h9v9','M9 3h6 M10 3v7L3 21h18l-7-11V3 M7 16h10','M4 6l2 2 3-4 M12 6h9 M4 16l2 2 3-4 M12 16h9','M5 3h14v18H5z M8 16h8 M8 12h8 M8 8h5','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15']
 const data=[
@@ -223,6 +223,7 @@ function compareFlow(v,next){
  return ['Review representation, notice and vulnerability of affected groups.','Check necessity, purpose and special data conditions.','Check supplier instructions, access and contract terms.','Check transfer conditions, destination safeguards and approvals under sections 28–29.',+next[4]>+v[4]?'Longer exposure. Document why the additional months are necessary.':'Check legal holds and minimum retention before earlier disposal.',next[5]==='yes'?'Screen automated decisions under section 25. Consider human review and a challenge route.':'Confirm the human decision process.'].flatMap((tip,i)=>v[i]===next[i]?[]:[[i,tip]])
 }
 function activate(id){
+ const group=el('#'+id)?.closest('details');if(group)group.open=true
  document.querySelectorAll('nav button').forEach(btn=>btn.classList.toggle('active',btn.id===id))
  window.scrollTo(0,0)
 }
@@ -296,9 +297,10 @@ function show(p){
  let labels=['Overview','Guided review','Action plan','Report']
  el('nav').innerHTML='<small>My workspace</small>'+labels.map((s,i)=>'<button class="'+(i===p?'active':'')+'" onclick="show('+i+')">'+(i+1)+'　'+s+'</button>').join('')+'<small>Explore</small><button onclick="demo()">↗ School simulator demo</button>'
  el('aside footer').innerHTML='Private to this browser profile<br>Use fictional examples'
- el('header').innerHTML='<b>Privacy workspace</b><div class=row>'+(w?'<select aria-label="Switch review" onchange="current=+this.value;step=0;show(0)">'+reviews.map((r,i)=>'<option value="'+i+'" '+(current===i?'selected':'')+'>'+safe(r.name)+' · '+safe(r.activity)+' · '+safe(r.orgId?.slice(-5)||'local')+'</option>').join('')+'</select>':'')+'<button onclick="show(4)">+ New review</button></div>'
+ el('header').innerHTML='<b>Privacy workspace</b><div class=row>'+(reviews.length?'<select aria-label="Switch review" onchange="current=+this.value;step=0;show(0)">'+reviews.map((r,i)=>'<option value="'+i+'" '+(current===i?'selected':'')+'>'+safe(r.name)+' · '+safe(r.activity)+' · '+safe(r.orgId?.slice(-5)||'local')+'</option>').join('')+'</select>':'')+'<button onclick="show(4)">+ New review</button></div>'
  el('header').insertAdjacentHTML('beforeend',token?'<div class=row><b>Cloud workspace · v'+version+'</b><button onclick="logout()">Sign out</button></div>':'<div class=row><button class=link onclick="login()">Sign in</button><button class=primary onclick="login(1)">Create account</button></div>')
  el('nav').insertAdjacentHTML('beforeend','<button id=library>Privacy library</button>'+(token?'<button id=deskNav onclick="desk()">DPO desk · '+reminders().filter(x=>urgency(x.due)!=='Later').length+'</button><button id=riskNav onclick="Risk.home()">Assessments</button><button id=piaNav onclick="PIA.home()">Impact assessments</button><button id=mapNav onclick="twin()">Data map</button><button id=opsNav onclick="operations()">Operations</button><button id=list>My evidence</button><button id=team>Workspace access</button><button id=history>Save history</button>':''))
+ if(token)Practice.nav(p)
  for(let tab of ['library','list','team','history']){let btn=el('#'+tab);if(btn)btn.onclick=()=>panel(tab)}
  let title=w?safe(w.name)+' · '+safe(w.activity)+(w.framework==='ZW1'?' · Zimbabwe ZW1':' · Quick check'):'Start here'
  let html=''
@@ -324,6 +326,7 @@ function show(p){
  }
  el('article').innerHTML=html+'<p class=note>Development preview · Saved answers stay in this browser only. Clearing site data removes them. This is a self-assessment. References are not independently verified.</p>'
  if(token)el('aside footer').textContent='Cloud workspace · Fictional data only';if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
+ if(token&&p===0){if(current<0)el('article').innerHTML='<section><h2>Independent records</h2><p>These records have no client link. Select a client in the header to return to client work.</p><button onclick="Risk.home()">Risk assessments</button> <button onclick="PIA.home()">Impact assessments</button></section>';Practice.welcome()}
  if(w&&token&&p===0)el('article').insertAdjacentHTML('afterbegin',summaryPanel(w))
  if(w&&token&&p===3)el('article').insertAdjacentHTML('beforeend',appendices(w))
  if(w&&[0,3].includes(p)){
@@ -404,14 +407,14 @@ function login(mode=0){
 async function manage(kind){
  if(kind==='import'){if(!confirm('Copy all local reviews from this browser profile into your account? Only import your own fictional examples.'))return;if(local().some(x=>reviews.some(y=>x.name===y.name&&x.activity===y.activity))&&!confirm('Matching activities already exist. Importing will create separate copies. Continue?'))return;let ids=new Map();reviews.push(...local().map(w=>{let k=w.orgId||w.name;if(!ids.has(k))ids.set(k,id32());return {...w,orgId:ids.get(k)}}))}
  if(kind==='rename'){let n=prompt('Organisation alias',reviews[current].name);if(!n?.trim()||n.length>55)return;let a=prompt('Activity',reviews[current].activity);if(!a?.trim()||a.length>70)return;orgRows(reviews[current]).forEach(w=>w.name=n.trim());reviews[current].activity=a.trim()}
- if(kind==='delete'){if(!confirm('Delete this review and its action plan from this workspace?'))return;reviews.splice(current,1);current=0}
+ if(kind==='delete'){if(token&&orgRows(reviews[current]).length===1){const [r,p]=await Promise.all([tool('riskList'),tool('piaList')]);if(r.rows.length||p.items.length)return alert('Keep at least one activity for a client with linked assessments.')}if(!confirm('Delete this review and its action plan from this workspace?'))return;reviews.splice(current,1);current=0}
  if(await persist())show(0)
 }
 async function boot(){
  if(token){el('article').textContent='Opening your private workspace…'
  try{await sync()}catch(e){sessionStorage.removeItem('hunhu.id');token=null;reviews=local();show(0);login();el('[role=alert]').textContent=e.message;return}}
  show(0)
- if(token)Risk.loadBrand().catch(()=>console.warn('Letterhead unavailable'))
+
 }
 boot()
 </script></html>
