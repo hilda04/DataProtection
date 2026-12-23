@@ -48,7 +48,7 @@ async function run(){
  step='conflict';alerts.length=0
  await q.locator('[name=answer][value="2"]').click();await q.click('#question .primary')
  await q.waitForTimeout(2500);assert(alerts.some(x=>x.includes('Another save')));pass('stale-write')
- step='draft';await click('#mapNav');await click('#prefill');await p.selectOption('#sourceFile',{label:'Clinical register 2026.pdf'})
+ step='draft';await click('#mapNav');await click('#useFile');await p.selectOption('#sourceFile',{label:'Clinical register 2026.pdf'})
  await click('#extract');await p.locator('#proof').getByText('Clinical register 2026.pdf').waitFor({timeout:35000});pass('draft')
  step='unlink';await click('#list')
  await p.locator('section').filter({hasText:'Clinical register 2026.pdf'}).locator('.remove').click()
