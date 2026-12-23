@@ -30,3 +30,20 @@ key['id']=a['meta']['id']
 check(0,'Withdraw',**key,version=1)
 check(1,'Read',403,**key)
 print('PASS multiple reviewers, version conflicts, return, lock and withdrawal')
+
+# Same account, two client contexts. Keep old records independent.
+pk={'S':'USER#'+users[0]}
+a,b='a'*32,'b'*32
+api['db'].put_item(Item=dict(pk=pk,sk={'S':'workspace'},data={'S':json.dumps([dict(name='Alpha',orgId=a),dict(name='Beta',orgId=b)])}))
+draft=check(0,'Save',version=0,data=d,client=a)
+ident=draft['meta']['id']
+check(0,'Read',403,id=ident,client=b)
+check(0,'Save',403,id=ident,client=b,version=1,data=d)
+assert not check(0,'List',client=b)['rows']
+assert len(check(0,'List',client=a)['rows'])==1
+assert len(check(0,'List',portfolio=True)['rows'])==3
+p=dict(id='f'*32,version=0,client=a,state='Draft',data=dict(name='Portal',org='Alpha',kind='New product'))
+assert api['pia_tool'](pk,'piaSave',p)['statusCode']==200
+assert api['pia_tool'](pk,'piaRead',dict(p,client=b))['statusCode']==403
+assert api['pia_tool'](pk,'piaSave',dict(p,version=1,client=b))['statusCode']==403
+print('PASS client filters, independent records and wrong-client read/write checks')
