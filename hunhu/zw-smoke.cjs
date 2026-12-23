@@ -2,6 +2,7 @@ const fs=require('fs'),assert=require('node:assert/strict')
 const els={},mem={},stub={getItem:k=>mem[k],setItem:(k,v)=>mem[k]=v,removeItem:k=>delete mem[k]}
 global.window={scrollTo(){}}
 global.document={querySelector:s=>els[s]??={outerHTML:'svg',insertAdjacentHTML(_,x){this.innerHTML+=x}},querySelectorAll:()=>[]}
+global.Risk={loadBrand:async()=>{}}
 global.sessionStorage=stub
 global.localStorage=stub
 mem['hunhu.id']='synthetic'
