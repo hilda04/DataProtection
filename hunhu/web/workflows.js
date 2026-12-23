@@ -2,34 +2,92 @@ const id32=()=>crypto.randomUUID().replaceAll('-','')
 const orgRows=w=>reviews.filter(r=>r===w||w.orgId&&w.orgId===r.orgId)
 function flows(w){return w.flows||(w.flow?[{v:w.flow,id:'original'}]:[])}
 function routes(w){return orgRows(w).flatMap(r=>flows(r).map((f,j)=>({r,f,j})))}
-function openFlow(i,j){current=i;step=0;show(0);twin(j)}
-function diagram(w){
- const all=routes(w)
- if(!all.length)return '<p>Start with one activity below. Add more flows to see shared systems and locations.</p>'
- const cols=[0,1,-1,2,3],titles=['People','Information','Activity','System','Location']
- const matrix=all.map(({r,f})=>cols.map(k=>k<0?r.activity:f.v[k]))
- const nodes=cols.map((_,c)=>[...new Set(matrix.map(row=>row[c]))])
- const height=96*Math.max(...nodes.map(a=>a.length))
- const y=(c,v)=>40+(nodes[c].indexOf(v)+.5)*height/nodes[c].length
- let html='<div class=mapbox><svg width="970" height="'+(height+52)+'" viewBox="0 0 970 '+(height+52)+'">'
- matrix.forEach((row,i)=>{for(let c=0;c<4;c++){
- let x=176+c*196,a=y(c,row[c]),b=y(c+1,row[c+1])
- html+='<path class="edge e'+i+'" fill="none" stroke="#83b7a3" stroke-width="2.5" d="M'+x+' '+a+' C'+(x+16)+' '+a+' '+(x+16)+' '+b+' '+(x+30)+' '+b+'"/>'
- }})
- nodes.forEach((vs,c)=>{
- html+='<text x="'+(9+c*196)+'" y="22" fill="#45685a" font-size="13">'+titles[c]+'</text>'
- vs.forEach((v,j)=>{
- const ids=matrix.map((r,k)=>r[c]===v?k:-1).filter(k=>k>=0)
- const x=8+c*196,cy=y(c,v)
- html+='<g role="button" tabindex="0" aria-label="'+safe(v)+'" onclick="focusPath(['+ids+'])" onkeydown="if(event.key===&quot;Enter&quot;)this.dispatchEvent(new MouseEvent(&quot;click&quot;))"><title>'+safe(v)+'</title><rect x="'+x+'" y="'+(cy-32)+'" width="168" height="64" rx="13" fill="'+(c===2?'#144f43':ids.length>1?'#d9f497':'#ebf3ee')+'"/><text font-size="13" x="'+(x+9)+'" y="'+(cy-2)+'" fill="'+(c===2?'white':'#153c35')+'">'+safe(String(v).slice(0,20))+'</text><text font-size="11" x="'+(x+9)+'" y="'+(cy+16)+'" fill="'+(c===2?'#d9f497':'#45685a')+'">'+ids.length+' flow(s)</text></g>'
- })})
- return html+'</svg></div><div id=paths></div>'
+
+// A route represents a single destination. Explicit onward transfers stay in the same review.
+const mapExample=['Patients','Name and mobile number','Booking system','Zimbabwe','12','no']
+const mapIcons=[
+ '<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 4a3 3 0 0 1 0 6m2 3q4 1 4 6"/>',
+ '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>',
+ '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4 0v-4"/>',
+ '<path d="M12 22C10 19 4 13 4 9a8 8 0 1 1 16 0c0 4-6 10-8 13Z"/><circle cx="12" cy="9" r="3"/>']
+function mapTab(){activate('mapNav');window.scrollTo(0,0)}
+function mapShell(content){
+ mapTab()
+ el('article').innerHTML='<div class="journey">'+content+'</div>'
 }
-function focusPath(ids){
- const all=routes(reviews[current])
- document.querySelectorAll('.edge').forEach(p=>p.style.opacity=ids.some(i=>p.classList.contains('e'+i))?1:.1)
- el('#paths').innerHTML=ids.map(i=>{let {r,f,j}=all[i];return '<div class=item><b>'+safe(r.activity)+'</b><p>'+[...f.v.slice(0,4),f.v[4]+' months','AI '+f.v[5]].map(safe).join(' → ')+'</p><button onclick="openFlow('+reviews.indexOf(r)+','+j+')">Inspect & simulate</button></div>'}).join('')
+function monthsText(n){return n==='0'?'0 months':n+' month'+(+n===1?'':'s')}
+function upstream(r,f){return f?.parentId?flows(r).find(x=>x.id===f.parentId):null}
+function routeGraphic(v,origin){
+ const labels=['Whose data','Information','System or supplier','Stored in']
+ return '<div class=routeStrip>'+v.slice(0,4).map((value,i)=>'<div class=stop><svg width=22 height=22 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'+mapIcons[i]+'</svg><small>'+labels[i]+'</small><b>'+safe(value||'To confirm')+'</b>'+(i===2&&origin?'<span>From '+safe(origin.v[2])+'</span>':'')+'</div>').join('')+'</div>'
 }
+function routeCard(r,f,j,all){
+ const origin=upstream(r,f),v=f.v,i=reviews.indexOf(r)
+ const count=all.filter(x=>x.f.v[2]===v[2]).length
+ const action=(mode,title,cls='')=>'<button class="'+cls+'" onclick="routeAction('+i+','+j+',&quot;'+mode+'&quot;)">'+title+'</button>'
+ return '<section class=routeCard><div class=row><h2>'+safe(r.activity)+'</h2><small>'+safe(f.proof?.name||'Entered by hand')+'</small></div>'+
+ (origin?'<p>Shared from <b>'+safe(origin.v[2])+'</b> in '+safe(origin.v[3])+' to <b>'+safe(v[2])+'</b> in '+safe(v[3])+'.</p>':'')+
+ routeGraphic(v,origin)+'<div class=pills><span>Kept for '+safe(monthsText(v[4]))+'</span><span>'+(v[5]==='yes'?'AI makes decisions':'No AI decisions')+'</span><span>Impact review · '+safe(f.impact?.decision||'To do')+'</span>'+(count>1?'<button onclick="findSystem('+i+','+j+')">'+count+' routes use this system</button>':'')+'</div><div class=routeActions>'+action('view','View details','primary')+action('edit','Edit route')+action('compare','Test a change')+action('next','+ Add next destination')+'</div></section>'
+}
+function diagram(w,q='',activity=-1,mode='all'){
+ const all=routes(w),term=q.toLowerCase().trim()
+ const matches=all.filter(({r,f})=>(activity<0||reviews[activity]===r)&&
+ (mode==='all'||mode==='ai'&&f.v[5]==='yes'||mode==='review'&&(!f.impact||f.impact.decision==='Draft')||mode==='shared'&&f.parentId)&&
+ [r.activity,...f.v,upstream(r,f)?.v[2]||'',f.proof?.name||''].some(v=>String(v).toLowerCase().includes(term)))
+ return '<p role=status>'+matches.length+' of '+all.length+' flow'+(all.length===1?'':'s')+' shown</p>'+ (matches.map(({r,f,j})=>routeCard(r,f,j,all)).join('')||'<section><h2>No routes match these filters</h2><button onclick="twin()">Clear filters</button></section>')
+}
+function findSystem(i,j){
+ el('#trace').value=flows(reviews[i])[j].v[2];el('#activityFilter').value='-1';el('#kindFilter').value='all';el('#trace').oninput();el('#trace').focus()
+}
+function routeAction(i,j,mode){
+ const r=reviews[i]
+ if(!r||!orgRows(reviews[current]).includes(r))return
+ current=i;step=0;show(0)
+ if(mode==='next')return editRoute(null,'',flows(r)[j])
+ if(mode==='edit')return editRoute(j)
+ if(mode==='compare')return simulateRoute(j)
+ routeDetails(j)
+}
+function twin(n,fromFile=''){
+ const w=reviews[current]
+ if(!w)return mapShell('<h1>Data map</h1><section><h2>Start with an activity</h2><p>Create a review for one process, such as registering patients. Then return here to map the information it uses.</p><button class=primary onclick="show(4)">Create a review</button></section>'+sampleMap(false))
+ if(fromFile)return editRoute(null,fromFile)
+ if(Number.isInteger(n)&&flows(w)[n])return routeDetails(n)
+ const all=routes(w),rows=orgRows(w)
+ mapShell('<small>'+safe(w.name)+' · Data map</small><div class=row><h1>Where does your data go?</h1></div><p class=intro>Follow personal information from the people it belongs to, through the systems that use it, to the countries where it is stored.</p>'+
+ '<div class=startMap><div><small>Mapping activity</small><h2>'+safe(w.activity)+'</h2><p>Save one route for each system or supplier that receives data.</p></div><div class=routeActions><button class=go id=newRoute onclick="editRoute()">+ Add a route</button><button id=useFile onclick="editRoute(null,\'\',null,true)">Use a document</button></div></div>'+
+ (all.length?'<div class=mapFilters><label>Find a route<input type=search id=trace placeholder="Search people, information, system or country"></label><label>Activity<select id=activityFilter><option value="-1">All activities</option>'+rows.map(r=>'<option value="'+reviews.indexOf(r)+'">'+safe(r.activity)+'</option>').join('')+'</select></label><label>Show<select id=kindFilter><option value=all>All routes</option><option value=ai>AI decisions</option><option value=review>Review pending</option><option value=shared>Onward transfers</option></select></label></div><div id=paths></div>':sampleMap(true))+
+ '<details class=helpMap><summary>How do I map an activity?</summary><p>Start with one place that receives information. If that system sends some of it elsewhere, choose Add next destination. Use Edit route to correct current facts. Test a change lets you explore a proposal without altering the map.</p><p>Only saved routes appear here. Hunhu does not monitor your systems automatically. Use the review selector above to change the activity for new routes.</p></details>'+
+ (w.scenarios?.length?'<details class=helpMap><summary>Saved comparisons for '+safe(w.activity)+' ('+w.scenarios.length+')</summary>'+scenarioLog(w,true)+'</details>':''))
+ if(all.length){
+ const paint=()=>el('#paths').innerHTML=diagram(w,el('#trace').value,+el('#activityFilter').value,el('#kindFilter').value)
+ el('#trace').oninput=el('#activityFilter').onchange=el('#kindFilter').onchange=paint;paint()
+ }
+ impactButtons(w,null,undefined)
+}
+function sampleMap(use){
+ return '<section class=routeCard><small>Example only · Nothing saved</small><h2>Booking an appointment</h2><p>A clinic collects a patient’s name and mobile number to book a visit. Its booking system stores those details in Zimbabwe for 12 months.</p>'+routeGraphic(mapExample)+(use?'<button id=example onclick="editRoute(null,\'\',null,false,true)">Try this example</button>':'')+'</section>'
+}
+const mapBack='<button class=mapBack onclick="twin()">← All routes</button>'
+function routeDetails(n,notice=''){
+ const w=reviews[current],list=flows(w),f=list[n];if(!f)return twin()
+ const v=f.v,src=upstream(w,f),children=list.filter(x=>x.parentId===f.id)
+ mapShell(mapBack+'<small>'+safe(w.name)+' / '+safe(w.activity)+'</small><h1>'+safe(v[2])+'</h1>'+(notice?'<p role=status class=metricBox>'+safe(notice)+'</p>':'')+
+ '<section class=routeCard>'+routeGraphic(v,src)+'<p>Information about <b>'+safe(v[0])+'</b> is held in <b>'+safe(v[2])+'</b> for '+safe(monthsText(v[4]))+'. '+(v[5]==='yes'?'AI makes decisions in this process.':'No AI decisions are recorded.')+'</p>'+
+ '<div class=routeActions><button class=primary id=testChange onclick="simulateRoute('+n+')">Test a change</button><button onclick="editRoute('+n+')">Edit route</button><button id=nextDestination onclick="routeAction('+current+','+n+',&quot;next&quot;)">+ Add next destination</button></div></section>'+
+ (src||children.length?'<section><h2>Connected destinations</h2>'+[...(src?[src]:[]),...children].map(c=>'<button onclick="routeDetails('+list.indexOf(c)+')">'+(c===src?'From ':'To ')+safe(c.v[2])+' · '+safe(c.v[3])+'</button> ').join('')+'</section>':'')+
+ '<section><h2>What needs checking?</h2><p>Check whether the data is necessary, the supplier is suitable and the retention period is justified.</p>'+impactText(f.impact)+'<div class=routeActions><button id=impactCurrent>Review current impact</button><button id=supplierCase>Review supplier</button><button id=retentionCase>Review retention</button></div></section>'+
+ (f.proof?'<details class=helpMap><summary>Original evidence · '+safe(f.proof.name)+'</summary>'+quotes(f.proof)+'</details>':'')+
+ scenarioLog(w,true,f.id)+'<details class=helpMap><summary>Remove this route</summary><p>'+(children.length?'Remove onward destinations first.':'This removes the current route and its impact assessment. Past comparisons, cases and uploaded files remain.')+'</p><button id=removeRoute '+(children.length?'disabled':'')+'>Remove route</button></details>')
+ impactButtons(w,f,n)
+ el('#removeRoute').onclick=async()=>{
+ if(children.length||!confirm('Remove this route and its current assessment?'))return
+ w.flows=list.filter(x=>x!==f)
+ if(w.flows.length)w.flow=w.flows[0].v;else delete w.flow
+ if(await persist())twin()
+ }
+}
+function quotes(p){return (p.fields||[]).map((x,i)=>x.quote?'<p><b>'+safe(fields[i])+'</b> · page/block '+safe(x.page)+' · '+safe(x.quote)+'</p>':'').join('')}
 function assessDelta(v,next){
  let changes=compareFlow(v,next)
  const add=(i,t)=>changes.push([i,t])
@@ -37,47 +95,104 @@ function assessDelta(v,next){
  if(v[2]!==next[2]&&v[3]!==next[3])add(2,'Supplier and location both change. Review downstream processors, access routes and deletion commitments together.')
  return changes
 }
-function twin(n=0,fromFile=''){
- let w=reviews[current];if(!w)return show(4);activate('mapNav')
- const list=flows(w),selected=list[n],v=selected?.v||['','','','','',''],all=routes(w)
- const inputs=values=>fields.map((s,i)=>'<label>'+s+'<input required maxlength=90 name=f'+i+' '+(i===4?'type=number min=0 max=1200':i===5?'pattern="yes|no" placeholder="yes or no"':'pattern=".*\\S.*"')+' value="'+safe(values[i])+'"></label>').join('')
- el('article').innerHTML='<small>'+safe(w.name)+' · '+all.length+' flows</small><h1>Organisation map</h1><section><p>Select a node to trace its connections. Lime highlights shared nodes. Names must match exactly.</p><label>Trace a route<input id=trace placeholder="Find a system, place, activity or data type"></label>'+diagram(w)+'</section><section><div class=row><h2>'+safe(w.activity)+' · '+(selected?'Flow '+(n+1):'New flow')+'</h2><button onclick="twin('+list.length+')">+ Add flow</button></div>'+(token?'<button id=prefill>Fill from uploaded evidence</button><div id=sources></div>':'')+'<div id=proof></div><form id=baseline><div class=pair>'+inputs(v)+'</div><button class=primary>Confirm current flow</button></form></section>'+(selected?'<section><h2>Current impact assessment</h2>'+impactText(selected.impact)+'<button id=impactCurrent>Review current impact</button> <button id=supplierCase>Review supplier</button> <button id=retentionCase>Review retention</button></section><section><h2>Test a proposed change</h2><p>Edit one or more values. The saved baseline stays unchanged.</p><form id=proposal><div class=pair><label>New records each month<input required name=volume type=number min=1 max=100000000 value=100></label><label>Forecast horizon in months<input required name=horizon type=number min=1 max=1200 value=12></label>'+inputs(v)+'</div><button class=primary>Compare scenarios</button></form><div id=outcome></div></section>':'')+scenarioLog(w,true)
- if(all.length){
- const trace=()=>{const q=el('#trace').value.toLowerCase().trim();const ids=all.flatMap(({r,f},i)=>[r.activity,...f.v].some(s=>s.toLowerCase().includes(q))?[i]:[]);focusPath(ids);if(!ids.length)el('#paths').textContent='No matching flows.'}
- el('#trace').oninput=trace;trace()
+
+const routeLabels=['Whose information is this?','What information is used?','Which system or supplier receives it?','Where is it stored?','How many months is it kept?','Does AI make decisions about people?']
+const routeHints=['Patients, employees or applicants','Names, phone numbers, test results','Booking system or payment provider','Country, e.g. Zimbabwe','For example, 12']
+function routeField(i,v){
+ const value=v[i]||''
+ return '<label>'+routeLabels[i]+(i===5?'<select name=f5 required><option value="">Choose an answer</option><option value=yes '+(value==='yes'?'selected':'')+'>Yes</option><option value=no '+(value==='no'?'selected':'')+'>No</option></select>':'<input name=f'+i+' required maxlength=90 '+(i===4?'type=number min=0 max=1200 step=1':'pattern=".*\\S.*"')+' placeholder="'+routeHints[i]+'" value="'+safe(value)+'">')+'</label>'
+}
+const readRoute=form=>fields.map((_,i)=>form.elements['f'+i].value.trim())
+function editRoute(n=null,file='',parent=null,choose=false,sample=false){
+ const w=reviews[current],list=flows(w),f=list[n],src=parent||upstream(w,f)
+ const values=f?.v||(sample?mapExample:src?[src.v[0],src.v[1],'','','','']:['','','','','',''])
+ const pair=i=>'<div class=pair>'+routeField(i,values)+routeField(i+1,values)+'</div>'
+ mapShell('<button class=mapBack id=cancelMap>← Cancel</button><small>'+safe(w.name)+' / '+safe(w.activity)+'</small><h1>'+(f?'Edit this route':src?'Add the next destination':'Add a data route')+'</h1><p class=intro>'+(src?'What does '+safe(src.v[2])+' send on? Keep only the information actually shared.':sample?'These fictional values are editable. They stay here until you save.':'Describe what happens today. Use fictional categories and leave out personal details.')+'</p>'+
+ (!src?'<button id=prefill>Use a document</button><div id=sources role=status></div>':'')+'<div id=proof></div>'+
+ '<form id=baseline><section><h2>1. People and information</h2>'+pair(0)+'</section><section><h2>2. Destination</h2>'+pair(2)+'</section><section><h2>3. Retention and decisions</h2>'+pair(4)+'<p>Use whole months. For two years enter 24. If the rule varies by group, save a separate route for each group.</p></section>'+
+ '<div id=preview class=metricBox aria-live=polite></div><button class=primary>Save route</button></form>')
+ const form=el('#baseline')
+ let proof=f?.proof,dirty=false
+ const preview=()=>{
+ const x=readRoute(form),count=x.filter(Boolean).length
+ el('#preview').innerHTML=count<6?'<b>'+count+' of 6 questions answered</b> · Complete the remaining fields to save.':'<b>Check before saving</b><p>'+safe(x[2])+' holds '+safe(x[1])+' for '+safe(x[0])+' in '+safe(x[3])+' for '+safe(monthsText(x[4]))+'. AI decisions · '+safe(x[5])+'.</p>'
  }
- impactButtons(w,selected,n)
- let proof=selected?.proof
- const paint=()=>{el('#proof').innerHTML=proof?'<div class=flow><b>'+safe(proof.name)+'</b><p>Review each suggestion. Empty fields need your input.</p>'+proof.fields.map((x,i)=>x.quote?'<p>'+fields[i]+' · page/block '+x.page+' · '+safe(x.quote)+'</p>':'').join('')+'</div>':''}
+ const paint=()=>{el('#proof').innerHTML=proof?'<details open class=helpMap><summary>'+safe(proof.name)+'</summary><p>Check each suggestion against the original. Fill any gaps below.</p>'+quotes(proof)+'</details>':'';preview()}
+ form.oninput=()=>{dirty=true;preview()}
+ el('#cancelMap').onclick=()=>{if(!dirty||confirm('Discard unsaved changes?'))f?routeDetails(n):twin()}
  paint()
- if(token)el('#prefill').onclick=async()=>{try{
+ if(!src){
+ const box=el('#sources')
+ const extract=async key=>{
+ if(dirty&&!confirm('Replace your current answers with suggestions from this file?'))return
+ box.textContent='Reading the document for this activity…'
+ form.inert=true;el('#prefill').disabled=true
+ try{
+ const x=await tool('draft',{file:key,activity:w.activity})
+ if(!form.isConnected)return
+ proof={file:key,name:x.name,fields:x.fields}
+ x.fields.forEach((field,i)=>form.elements['f'+i].value=field.value||'')
+ dirty=true;paint();box.textContent=x.warning||'Draft ready. Verify the answers before saving.'
+ }catch(err){box.textContent='Draft unavailable. '+err.message+' You can still enter the details below.'}
+ finally{if(form.isConnected){form.inert=false;el('#prefill').disabled=false}}
+ }
+ el('#prefill').onclick=async()=>{
+ box.textContent='Finding your evidence…'
+ try{
  const {files,titles}=await tool('list')
- el('#sources').innerHTML=files.length?'<select id=sourceFile aria-label="Evidence">'+files.map(f=>'<option value="'+safe(f)+'">'+optionTitle(f,titles)+'</option>').join('')+'</select><button id=extract>Extract draft with AI</button><p>Uses up to 8,700 characters prioritised by activity. Check source coverage before confirming.</p>':'<button onclick="panel(&quot;list&quot;)">Upload your first document</button>'
- if(fromFile&&el('#sourceFile'))el('#sourceFile').value=fromFile
- if(files.length)el('#extract').onclick=async e=>{e.target.disabled=true
- try{const baseline=el('#baseline');let file=el('#sourceFile').value,x=await tool('draft',{file,activity:w.activity});if(el('#baseline')!==baseline||el('#sourceFile').value!==file)return
- proof={file,name:x.name,fields:x.fields};x.fields.forEach((f,i)=>el('#baseline').elements['f'+i].value=f.value);paint();if(x.warning)alert(x.warning)
- }catch(err){alert('Your file is in My evidence. Draft unavailable. '+err.message)}finally{e.target.disabled=false}}
- if(fromFile&&el('#extract')){fromFile='';el('#extract').click()}
- }catch(err){alert(err.message)}}
- if(fromFile&&token)el('#prefill').click()
- const read=e=>{e.preventDefault();let d=new FormData(e.target);return fields.map((_,i)=>d.get('f'+i).trim())}
- el('#baseline').onsubmit=async e=>{
- const next=read(e);if(selected?.impact&&!sameFlow(v,next)&&!confirm('Changing this flow resets the current impact assessment. Export the report first if needed. Continue?'))return;if(next.some(x=>!x))return alert("Complete all six fields first.");w.flows=list;list[n]={id:selected?.id||id32(),v:next,proof,impact:sameFlow(v,next)?selected?.impact:undefined,when:new Date().toISOString()};w.flow=list[0].v
- if(await persist())twin(n)}
- if(selected)el('#proposal').oninput=()=>el('#outcome').replaceChildren()
- if(selected)el('#proposal').onsubmit=e=>{
- const next=read(e),changes=assessDelta(v,next),linked=all.filter(x=>x.f.v[2]===v[2]&&x.f!==selected)
- if(next.some(x=>!x))return alert('Complete all six fields.')
- const model=forecast(v,next,+e.target.elements.volume.value,+e.target.elements.horizon.value,linked.length)
- let out=el('#outcome')
- out.innerHTML=changes.length?'<h2>Impact review</h2>'+projection(model)+changes.map(([i,t])=>'<div class=flow><b>'+fields[i]+' · '+safe(v[i])+' → '+safe(next[i])+'</b><p>'+safe(t)+'</p></div>').join('')+'<p>Other flows using '+safe(v[2])+': '+(linked.map(x=>safe(x.r.activity)).join(', ')||'none')+'</p><p>Alternative: keep the existing system, limit inputs and require human approval before any automated decision.</p><button id=plan>Save comparison and create follow-ups</button>':'<p>Nothing changed.</p>'
- if(changes.length)el('#plan').onclick=async()=>{el("#plan").disabled=true;let s={id:id32(),flowId:selected.id,forecast:model,before:v,after:next,when:new Date().toISOString(),changes}
- ;(w.scenarios??=[]).push(s);for(let [i,t] of changes)addTask(w,'Change review',fields[i]+' · '+t,s.id)
- if(await persist())operations()}
+ if(!form.isConnected)return
+ box.innerHTML='<section><h2>Start from evidence</h2><p>Choose a fictional processing register or policy. AI reads up to 8,700 characters relevant to this activity. Review the suggestions before saving.</p>'+
+ (files.length?'<label>Saved document<select id=sourceFile>'+files.map(k=>'<option value="'+safe(k)+'">'+optionTitle(k,titles)+'</option>').join('')+'</select></label><button id=extract>Draft this route</button><p>Or upload a different document.</p>':'')+
+ '<label>Upload PDF, DOCX or TXT up to 3 MB<input id=file type=file accept=".pdf,.docx,.txt"></label><button id=upload>Upload and draft</button><p>Uploads are scanned and saved in My evidence even if you cancel this route.</p></section>'
+ if(files.length)el('#extract').onclick=()=>extract(el('#sourceFile').value)
+ el('#upload').onclick=()=>upload(extract)
+ }catch(err){box.textContent=err.message}
+ }
+ if(file)extract(file);else if(choose)el('#prefill').click()
+ }
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const next=readRoute(form)
+ if(next.some(x=>!x))return alert('Complete each question first.')
+ if(list.some(x=>x!==f&&sameFlow(x.v,next)&&x.parentId===src?.id))return alert('That route is already saved for this activity.')
+ if(f?.impact&&!sameFlow(f.v,next)&&!confirm('Changing this route resets its current impact assessment. Export the report first if needed. Continue?'))return
+ const index=f?n:list.length
+ const record={id:f?.id||id32(),v:next,proof,parentId:src?.id,impact:f&&sameFlow(f.v,next)?f.impact:undefined,when:new Date().toISOString()}
+ w.flows=list.slice();w.flows[index]=record;w.flow=w.flows[0].v
+ if(await persist())routeDetails(index,'Route saved. You can now add another destination or test a change.')
  }
 }
-function scenarioLog(w,edit=false){return (w.scenarios||[]).slice().reverse().map((s,j)=>'<section><small>Scenario · '+safe(s.when.slice(0,10))+'</small>'+s.changes.map(([i,t])=>'<p><b>'+safe(fields[i])+'</b> '+safe(s.before[i])+' → '+safe(s.after[i])+' · '+safe(t)+'</p>').join('')+projection(s.forecast)+impactText(s.impact)+(edit?'<button data-impact="'+(w.scenarios.length-1-j)+'">Assess this proposal</button>':'')+'</section>').join('')}
+function simulateRoute(n){
+ const w=reviews[current],selected=flows(w)[n],v=selected.v,all=routes(w)
+ mapShell('<button class=mapBack onclick="routeDetails('+n+')">← Back to route</button><small>'+safe(w.name)+' / '+safe(w.activity)+'</small><h1>What if this changed?</h1><p class=intro>Try a proposal here. Your saved route stays unchanged.</p>'+
+ '<section class=routeCard><h2>Current route</h2>'+routeGraphic(v,upstream(w,selected))+'<p>Kept for '+safe(monthsText(v[4]))+' · AI decisions · '+safe(v[5])+'</p></section>'+
+ '<section><h2>Proposed route</h2><p>Choose a starting point or edit the values below.</p><div class=routeActions><button id=extend>Keep for one more year</button><button id=toggleAI>'+(v[5]==='yes'?'Stop AI decisions':'Introduce AI decisions')+'</button><button id=moveCountry>Change country</button><button id=resetProposal>Reset</button></div>'+
+ '<form id=proposal><div class=pair>'+fields.map((_,i)=>routeField(i,v)).join('')+'</div><h2>Estimate the effect</h2><p>Adjust the example figures to match your activity. The horizon is how far ahead you want to look.</p><div class=pair><label>New records each month<input required name=volume type=number min=1 max=100000000 value=100></label><label>Months to look ahead<input required name=horizon type=number min=1 max=1200 value="'+Math.min(1200,Math.max(12,+v[4]+12))+'"></label></div><button class=primary>Compare with current route</button></form><div id=outcome role=status></div></section>')
+ const form=el('#proposal')
+ const clear=()=>el('#outcome').replaceChildren()
+ el('#extend').disabled=+v[4]>1188
+ el('#extend').onclick=()=>{clear();form.elements.f4.value=Number(v[4])+12;form.elements.f4.focus()}
+ el('#toggleAI').onclick=()=>{clear();form.elements.f5.value=v[5]==='yes'?'no':'yes';form.elements.f5.focus()}
+ el('#moveCountry').onclick=()=>{form.elements.f3.select();form.elements.f3.focus()}
+ el('#resetProposal').onclick=()=>{form.reset();clear()}
+ form.oninput=clear
+ form.onsubmit=e=>{
+ e.preventDefault()
+ const next=readRoute(form),changes=assessDelta(v,next),linked=all.filter(x=>x.f.v[2]===v[2]&&x.f.id!==selected.id)
+ if(next.some(x=>!x))return alert('Complete each question first.')
+ const model=forecast(v,next,+form.elements.volume.value,+form.elements.horizon.value,linked.length)
+ const out=el('#outcome')
+ out.innerHTML=changes.length?'<h2>What would change?</h2>'+projection(model)+changes.map(([i,t])=>'<div class=flow><b>'+safe(fields[i])+' · '+safe(v[i])+' → '+safe(next[i])+'</b><p>'+safe(t)+'</p></div>').join('')+'<p>Other activities using '+safe(v[2])+' · '+(linked.map(x=>safe(x.r.activity)).join(', ')||'none')+'</p><button id=plan class=primary>Save comparison and create '+changes.length+' follow-up'+(changes.length===1?'':'s')+'</button>':'<p>Nothing changed. Try a different country, retention period or AI setting.</p>'
+ out.scrollIntoView({block:'nearest'})
+ if(changes.length)el('#plan').onclick=async()=>{
+ el('#plan').disabled=true
+ const s={id:id32(),flowId:selected.id,forecast:model,before:v,after:next,when:new Date().toISOString(),changes}
+ ;(w.scenarios??=[]).push(s);for(let [i,t] of changes)addTask(w,'Change review',fields[i]+' · '+t,s.id)
+ if(await persist())operations()
+ }
+ }
+}
+function scenarioLog(w,edit=false,flowId=null){return (w.scenarios||[]).slice().reverse().map((s,j)=>flowId&&s.flowId!==flowId?'':'<section><small>Scenario · '+safe(s.when.slice(0,10))+'</small>'+s.changes.map(([i,t])=>'<p><b>'+safe(fields[i])+'</b> '+safe(s.before[i])+' → '+safe(s.after[i])+' · '+safe(t)+'</p>').join('')+projection(s.forecast)+impactText(s.impact)+(edit?'<button data-impact="'+(w.scenarios.length-1-j)+'">Assess this proposal</button>':'')+'</section>').join('')}
 
 const categories=['Individual request','Incident','Supplier review','Retention review','Change review','Policy review']
 const guidance=['Confirm identity, scope and applicable response date. Record the outcome.','Contain exposure, preserve the timeline and escalate to your privacy lead immediately. Review reporting duties separately.','Check the agreement, processing location and safeguards before approval.','Check the trigger, exceptions and legal holds. Record how disposal was confirmed.','Document the risks, alternatives and approval decision.','Confirm the policy owner, version, approval and next review.']
@@ -125,10 +240,10 @@ function operations(active='Open cases',seed=null){
 }
 function summaryPanel(w){
  const rows=workList(w).filter(x=>x.t.state!=='Closed'),late=rows.filter(x=>dueState(x.t)==='Overdue')
- return '<div class=grid><button class=card onclick="twin()">Organisation map<div class=num>'+routes(w).length+'</div>Trace flows →</button><button class=card onclick="operations()">Open cases<div class=num>'+rows.length+'</div>'+late.length+' overdue →</button><button class=card onclick="twin()">Activity scenarios<div class=num>'+(w.scenarios||[]).length+'</div>Test changes →</button></div>'+(rows.length?'<div class=flow>Next case · '+safe(rows[0].t.title)+' · '+safe(rows[0].t.due||'Set a date')+'</div>':'')
+ return '<div class=grid><button class=card onclick="twin()">Data map<div class=num>'+routes(w).length+'</div>Explore routes →</button><button class=card onclick="operations()">Open cases<div class=num>'+rows.length+'</div>'+late.length+' overdue →</button><button class=card onclick="twin()">Activity scenarios<div class=num>'+(w.scenarios||[]).length+'</div>View on map →</button></div>'+(rows.length?'<div class=flow>Next case · '+safe(rows[0].t.title)+' · '+safe(rows[0].t.due||'Set a date')+'</div>':'')
 }
 function appendices(w){
- return '<h2>Processing register</h2>'+flows(w).map(f=>'<section>'+fields.map((k,i)=>'<p><b>'+k+'</b> '+safe(f.v[i])+'</p>').join('')+'<small>Source · '+safe(f.proof?.name||'Manual')+'</small>'+impactText(f.impact)+'</section>').join('')+scenarioLog(w)+'<h2>Activity cases</h2>'+(w.tasks||[]).map(t=>'<section><small>'+safe(t.type)+' · '+safe(dueState(t))+'</small><h3>'+safe(t.title)+'</h3>'+safe(t.owner)+' · '+safe(t.due)+(detailSpec[t.type]||[]).filter(([k])=>t.details?.[k]).map(([k,l])=>'<p>'+safe(l)+' · '+safe(t.details[k])+'</p>').join('')+'<p>'+safe(t.log.at(-1))+'</p></section>').join('')
+ return '<h2>Processing register</h2>'+flows(w).map(f=>'<section>'+(upstream(w,f)?'<p><b>Shared from</b> '+safe(upstream(w,f).v[2])+'</p>':'')+fields.map((k,i)=>'<p><b>'+k+'</b> '+safe(f.v[i])+'</p>').join('')+'<small>Source · '+safe(f.proof?.name||'Manual')+'</small>'+impactText(f.impact)+'</section>').join('')+scenarioLog(w)+'<h2>Activity cases</h2>'+(w.tasks||[]).map(t=>'<section><small>'+safe(t.type)+' · '+safe(dueState(t))+'</small><h3>'+safe(t.title)+'</h3>'+safe(t.owner)+' · '+safe(t.due)+(detailSpec[t.type]||[]).filter(([k])=>t.details?.[k]).map(([k,l])=>'<p>'+safe(l)+' · '+safe(t.details[k])+'</p>').join('')+'<p>'+safe(t.log.at(-1))+'</p></section>').join('')
 }
 
 
