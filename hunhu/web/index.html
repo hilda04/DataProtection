@@ -1,0 +1,420 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=robots content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1"><title>Hunhu · Privacy workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#193c36;font:15px/1.5 system-ui}button,select,input{font:inherit;color:inherit;border:1px solid #d6dfd8;border-radius:9px;background:white;padding:10px 15px}button,select{cursor:pointer}button:hover{filter:brightness(.94)}button:focus-visible{outline:3px solid #e89457}aside{background:#103c35;color:white;padding:32px 18px;position:fixed;inset:0 auto 0 0;width:225px;display:flex;flex-direction:column;overflow:auto}strong{font-size:29px;letter-spacing:-1px;display:flex;gap:10px;align-items:center;margin:0 12px 36px}small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}aside small{display:block;color:#a3beb2;margin:20px 13px 9px}nav button{display:flex;gap:13px;align-items:center;background:none;border:0;width:100%;color:#d5e4de;text-align:left;margin:3px 0;font-size:14px;padding:12px}nav button:hover{background:#24564d}.active,.go{background:#d9f497;color:#163f34;border:0;font-weight:650}.active:hover{background:#c4e987}aside footer{margin-top:auto;color:#bed1c9;font-size:13px;padding:18px 10px 0}main{margin-left:225px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:19px 4%;background:white;border-bottom:1px solid #e4e9e3}header b{font-size:14px}.tag{background:#ecf1ed;font-size:12px;padding:5px 11px;border-radius:20px;white-space:nowrap;font-weight:600}.warn{background:#ffebce;color:#8b4d12}.ok{background:#dff3e3;color:#21613f}article{max-width:1400px;margin:auto;padding:30px 4%}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(28px,3vw,42px);font-weight:550;letter-spacing:-1.4px;line-height:1.18}h2{font-size:19px;letter-spacing:-.4px}p,summary{color:#5a7069}section,.card{background:white;border:1px solid #e0e6df;padding:22px;border-radius:16px;margin-bottom:18px}section{margin-top:16px}.hero{position:relative;overflow:hidden;background:#174e44;color:white;padding:30px;border:0;margin-top:0}.hero div{position:relative;width:62%}.hero p{color:#deeee2}.hero svg{position:absolute;right:0;bottom:0;height:100%;width:50%}.hero small{color:#d9f497;display:block;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.num{font-size:33px;letter-spacing:-1px;font-weight:600;margin:7px 0}.bar{background:#eef1ed;border-radius:6px;height:7px;overflow:hidden}.bar i{display:block;height:100%;background:#318473}.card p{font-size:13px;margin:0}.item{padding:16px 0;border-top:1px solid #e6ebe6}.item>div:first-child{flex:1;min-width:170px}.item p{margin:4px 0;font-size:14px}.link{background:none;border:0;color:#196e58;font-weight:600;padding:6px}.primary{background:#154e43;color:white;border:0}.flow{border-left:3px solid #77ad8c;padding-left:15px;margin:15px 0}summary{cursor:pointer;padding:12px 0;font-weight:650}label{display:block;margin:14px 0}select{max-width:100%}aside button.link{color:#d9f497;padding:6px 0}.note{font-size:13px;color:#60756c}.icon{width:19px;height:19px;flex-shrink:0}
+@media(max-width:850px){aside{position:static;width:auto;padding:12px}strong{margin:0 6px 10px;font-size:23px}aside small,aside footer{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}main{margin:0}article{padding-top:16px}.grid{gap:7px}.card{padding:12px;font-size:13px}.hero{padding:22px}.hero div{width:80%}.hero svg{opacity:.42}.num{font-size:24px}section{padding:16px}header{font-size:12px}header button{padding:5px 9px}.card p{font-size:11px}}@media(max-width:510px){.hero div{width:100%}.hero svg{opacity:.18}.grid{grid-template-columns:1fr}.card{margin:0}.card .num{float:right;margin:0}.card .bar{margin-top:8px}}@media print{aside,header,button{display:none}main{margin:0}section{break-inside:avoid}}
+form input:not([type=radio]){display:block;width:100%;max-width:600px;margin:7px 0 18px}.choices{display:flex;flex-wrap:wrap;gap:10px}.choices label{cursor:pointer;border-radius:10px;padding:12px 17px;background:#eff3ec}.choices label:has(:checked){background:#d9f497}article{overflow-wrap:anywhere}header .row{max-width:100%}aside footer{display:none}@media print{form{display:none}section{padding:8px;margin:5px}} input[type=checkbox]{width:auto!important;display:inline!important;margin:4px!important}fieldset{border:1px solid #dae5dc;border-radius:12px}section a{color:#195a4b}input[type=file]{max-width:100%}#reviewFiles{margin:12px 0}nav{flex-shrink:0} @media(max-width:850px){nav{flex-shrink:1}} @media print{body{background:white;color:#153b35;font-size:11pt}.card,section{break-inside:avoid}h1,h2{break-after:avoid}section{border:0;border-bottom:1px solid #abc}.grid{grid-template-columns:repeat(3,1fr)}small{letter-spacing:1px}}@page{margin:17mm}summary{overflow-wrap:anywhere}#matches{margin:15px 0}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;font-size:13px}th,td{padding:9px 4px;vertical-align:top;border-bottom:1px solid #dbe3db}th{color:#37665a}tr{break-inside:avoid}.executive h3{margin-top:18px}@media print{.executive{break-inside:auto}thead{display:table-header-group}h1{font-size:24pt}.num{font-size:19pt}@page{margin:16mm;@bottom-right{content:"Hunhu   /   " counter(page)}}}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}.pair label{margin:6px 0}.mapbox{overflow:auto;border-radius:14px;background:#f8fbf6}g[role=button]{cursor:pointer}g[role=button]:hover rect,g[role=button]:focus rect{stroke:#de9362;stroke-width:3px}button.card{text-align:left}button.card:hover{background:#f4ffdc}aside nav button{padding:8px 10px}#paths{max-height:330px;overflow:auto}section>h2{margin-top:12px}@media(max-width:700px){.pair{grid-template-columns:1fr}.pair input{min-width:0}}@media print{#paths{max-height:none}.mapbox svg{width:100%;height:auto}section{break-inside:auto}} </style>
+<aside><strong><svg width="34" height="34" viewBox="0 0 36 36" fill="#daf69b"><circle cx="18" cy="6" r="5"/><path d="M1 7Q18 11 16 34Q1 29 1 7M35 7Q18 11 20 34Q35 29 35 7"/></svg>hunhu</strong><nav></nav><footer>Development workspace<br>Sample records only</footer></aside>
+<main><header><b>Jacaranda Academy &nbsp; / &nbsp; Demo</b><div class=row><button onclick="reset()">Reset demo</button><button class=primary onclick="go(6)">View report</button></div></header><article></article></main>
+<style>.metricBox{padding:15px 18px;margin:10px 0;border-radius:14px;background:#e4f2e9;color:#124d40;border-left:4px solid #40886c}.metricBox h2{margin:6px 0}.pair label{min-width:0}.pair select,form select{max-width:100%;display:block;margin:7px 0 14px}article{overflow-wrap:anywhere}#deskNav{font-weight:700}#inbox .item{border-bottom:1px solid #dee8df;padding:15px 0}#trace{display:block;width:100%;margin:8px 0 14px}#impact .pair input{width:100%}@media print{.metricBox{break-inside:avoid}#trace{display:none}}</style><style>
+.journey{max-width:1110px;margin:auto;overflow-wrap:anywhere}
+.journey h1{margin:.24em 0}.journey h2{margin-bottom:7px;font-weight:620}
+.journey .intro{font-size:16px;max-width:760px;margin-bottom:24px}
+.startMap{background:#123f36;color:#fff;padding:24px;border-radius:19px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:16px 0 24px}
+.startMap p{color:#d0e6dd;margin:0}.startMap small{color:#dbf9a0}.startMap h2{font-size:23px;margin:4px 0}.startMap button{color:#153e35}
+.routeActions,.pills{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.pills{margin-bottom:18px}.pills span,.pills button{font-size:13px;background:#eff5ee;border:0;padding:6px 11px;border-radius:20px}.pills button{color:#105d50;text-decoration:underline}
+.mapFilters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.journey label{display:block;min-width:0;font-size:14px;font-weight:600}
+.journey input,.journey select{display:block;width:100%;max-width:100%;font-weight:400;margin:7px 0 14px;font-size:16px}
+.routeCard{box-shadow:0 5px 20px #153c3507;padding:22px}.routeCard small{letter-spacing:1px;color:#4c7068}
+.routeStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:16px 0}
+.stop{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:17px 14px;border-radius:13px;background:#f3f6f0;border:1px solid #e4ebe2}
+.stop b{font-size:16px;line-height:1.35;font-weight:630}.stop span{font-size:12px;color:#4c645b}
+.stop svg{color:#206550}.stop:nth-child(3){background:#e3f2db;border-color:#c9e5c2}.stop:nth-child(4){background:#eaf2f6;border-color:#d8e8ef}
+.stop:not(:last-child):after{content:"→";position:absolute;right:-26px;top:calc(50% - 16px);font-size:22px;color:#458571}
+.mapBack{display:block;background:none;border:0;padding:0;margin-bottom:22px;color:#285f55;font-weight:650}
+.helpMap{padding:15px 3px;border-top:1px solid #d0ded7;margin-top:14px}.helpMap summary{font-weight:650;color:#21584d;cursor:pointer}.helpMap p{margin-top:10px}
+.journey .pair{display:grid;gap:10px 18px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.journey button:disabled{opacity:.55;cursor:default}
+#removeRoute{color:#922d2e}#outcome:not(:empty){padding-top:24px}
+@media(max-width:1040px){.routeStrip{gap:20px}.stop{padding:13px 10px}.stop:not(:last-child):after{right:-19px;font-size:17px}}
+@media(max-width:760px){.journey .pair,.routeStrip,.mapFilters{grid-template-columns:1fr}.journey .pair,.mapFilters{gap:0}.routeCard,.startMap{padding:16px}.stop{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 7px}.stop svg{grid-row:1/3;align-self:center}.stop span{grid-column:2}.stop:not(:last-child):after{content:"↓";right:auto;left:15px;top:100%;line-height:20px}.routeActions button{flex:1 1 auto}header select,header .row{max-width:100%}.journey button{max-width:100%}}
+</style><style>
+#piRoot{max-width:1040px;margin:auto;overflow-wrap:anywhere}
+#piRoot h1{font-size:clamp(27px,3vw,38px);margin:8px 0 16px}
+#piRoot label{display:block;font-weight:600;margin:14px 0 10px}
+#piRoot label span{font-size:13px;color:#587068;font-weight:400}
+#piRoot textarea,#piRoot select,#piRoot input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:400;display:block;width:100%;max-width:100%;padding:11px;color:#163d35;border:1px solid #bacdc4;border-radius:9px;margin:6px 0;background:white}
+#piRoot textarea{resize:vertical;min-height:76px}
+#piRoot .piCheck{padding:10px;background:#f2f7ed;border-radius:8px;font-size:14px}
+#piRoot .piCheck input{width:18px;height:18px;vertical-align:middle;accent-color:#125648}
+.piNav,.piActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.piActions{justify-content:space-between;background:#f6f7f2;padding:10px 0}
+#piRoot>.piActions:first-child{position:sticky;top:0;z-index:2}
+.piNav button{font-size:13px;padding:7px 11px}
+.piTip{padding:17px;border-radius:12px;background:#e4f1df;margin-bottom:18px;line-height:1.6}
+.piTopic{margin-top:32px}.piLine p{white-space:pre-wrap;margin:3px 0 14px}.piReport h3{border-top:1px solid #dae6df;padding-top:15px}
+#piMsg{color:#275848;font-size:14px}#piRoot details button{display:block;text-align:left;margin:7px 0}
+@media print{.piActions,.piNav,#piRoot button{display:none!important}.piLine,.piBlock{break-inside:avoid}.piReport h2,.piReport h3{break-after:avoid}#piRoot section{break-inside:auto;border:0;padding:0}}
+#letter{display:none}#ra{overflow-wrap:anywhere}#ra h1{margin:18px 0}#ra label{display:block;font-weight:600;margin:10px 0;min-width:0}#ra input:not([type=checkbox]),#ra textarea,#ra select{display:block;width:100%;max-width:100%;font:inherit;font-weight:400;padding:10px;border:1px solid #bfd4cc;border-radius:8px;margin:6px 0;color:inherit;background:white}#ra button{margin:5px 0}#ra .rCard{text-align:left;line-height:1.7;padding:20px;border-radius:14px}#ra .rCard b{font-size:18px}#ra .rCard:hover{border-color:#156455}#ra summary{cursor:pointer;font-weight:bold}#ra .rGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:6px 18px}#ra .rCall{background:#e9f3ed;border-radius:12px;padding:18px;margin:12px 0}#ra .rLine{border-top:1px solid #dae4de;padding:9px 0}.rb,#letter{max-width:100%;width:100%;max-height:150px;object-fit:contain;object-position:left}#ra blockquote{margin:12px 0;border-left:3px solid #659484;padding-left:12px;color:#42675c}.rate{display:inline-block;font-size:13px;border-radius:5px;padding:4px 7px;white-space:nowrap}.r1{background:#dbf0dc}.r2{background:#fff2bf}.r3{background:#ffdfc1}.r4{background:#ffc9c9;color:#802121}#rPaper p{white-space:pre-line}#rPaper table{width:100%;font-size:13px}#rPaper td{text-align:center}#rPaper h2{margin-top:22px}
+@media print{#letter[src]{display:block;padding:0 4%}body:has(#rPaper) #letter,#ra .noPrint{display:none!important}#rPaper section{break-inside:avoid}#rPaper table,#rPaper .rate{font-size:9pt}#rPaper .rate{padding:1px}#rPaper .rb{max-height:32mm}#ra{print-color-adjust:exact}#rPaper h3{break-after:avoid}}nav details{border-top:1px solid #ffffff24;padding:7px 0}nav details summary{color:#c2ddcc;padding:9px;font-size:13px;font-weight:650;cursor:pointer}nav details button{padding:8px 12px 8px 19px;margin:1px 0}nav details button:hover{background:#295b50}nav details button.active{color:#163f34;background:#d9f497}aside strong{margin-bottom:16px}.prWelcome{border-radius:16px;background:#e6f0e8;padding:20px;margin-bottom:18px}.prWelcome h2{margin:3px 0}.prGrid{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}.prGrid section{margin:14px 0}.prClient{border-left:4px solid #387659;overflow-wrap:anywhere}.prClient details{background:#f3f7f4;border-radius:8px;margin:12px 0;padding:12px}.prClient summary,.prGrid summary{cursor:pointer}.prClient p{margin-top:10px}#ra .rCard{border-top:3px solid #629675}#ra .rCard small{color:#477862;display:block;margin-bottom:5px}#ra [hidden]{display:none!important}#ra details{margin:12px 0}#ra .proofCheck{background:#f5f8f4;padding:14px;margin:10px 0;border-radius:12px}#ra .proofCheck textarea{min-height:65px}#ra .rGrid{align-items:stretch}#ra .rGrid button{overflow-wrap:anywhere}#portfolio input{max-width:100%}#portfolio select{max-width:100%}@media(max-width:850px){nav:has(details){display:grid;grid-template-columns:1fr 1fr;align-items:start;max-height:286px;overflow:auto}nav details button{white-space:normal;max-width:100%;font-size:13px;padding:7px}nav details summary{padding:6px}header select{max-width:75vw}.prGrid section{margin:0}.prGrid{margin:14px 0}}@media print{.prWelcome{display:none}}</style><script src="practice.js"></script><script src="risk.js"></script><script src="pia.js"></script><script src="workflows.js"></script><script>
+const names=['Overview','Assessment','Evidence','Data map','Simulator','Actions','Report','Knowledge base']
+const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 4h16v17H4z M7 12l3 3 7-7','M2 5h8l2 3h10v12H2z','M3 3h6v6H3z M15 15h6v6h-6z M6 9v9h9 M9 6h9v9','M9 3h6 M10 3v7L3 21h18l-7-11V3 M7 16h10','M4 6l2 2 3-4 M12 6h9 M4 16l2 2 3-4 M12 16h9','M5 3h14v18H5z M8 16h8 M8 12h8 M8 8h5','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15']
+const data=[
+['Pupil admissions','Application forms','Admissions portal','Registrar',12,-1,'Admissions procedure §3'],
+['Staff recruitment','Applicant CVs','HR drive','HR manager',6,0,'Recruitment schedule §2'],
+['Fee collection','Payment references','Finance system','Bursar',60,60,'Finance schedule §4'],
+['Visitor access','Visitor register','Reception desk','Facilities lead',3,12,'Visitor procedure §1'],
+['School transport','Route lists','Transport register','Transport lead',3,3,'Transport schedule §5']]
+const options=[0,3,6,12,24,60,-1], key='hunhu-demo-v1', month=n=>n===-1?'Indefinite':n===0?'Unknown':n+' months'
+let state=JSON.parse(localStorage.getItem(key)||'null')||data.map(d=>[d[5],false]),page=0,selected=0,proposal=12
+const status=(i,n=state[i][0])=>!n?'Missing evidence':n===data[i][4]?'Consistent':'Conflict'
+const tag=s=>'<span class="tag '+(s==='Consistent'?'ok':'warn')+'">'+s+'</span>'
+const opts=n=>options.map(v=>'<option value="'+v+'" '+(n===v?'selected':'')+'>'+month(v)+'</option>').join('')
+function go(i){page=i;render();window.scrollTo(0,0)}
+function save(){localStorage.setItem(key,JSON.stringify(state));render()}
+function reset(){if(confirm('Restore the sample records on this browser?')){localStorage.removeItem(key);state=data.map(d=>[d[5],false]);go(0)}}
+function simulate(i){selected=i;proposal=data[i][4];go(4)}
+function update(i,v){state[i]=[+v,false];save()}
+function render(){
+document.querySelector('nav').innerHTML=names.map((n,i)=>(i===0?'<small>Workspace</small>':i===6?'<small>Resources</small>':'')+'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')"><svg class=icon viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7" stroke-linejoin=round><path d="'+icons[i]+'"/></svg>'+n+'</button>').join('')
+let matches=data.filter((d,i)=>status(i)==='Consistent').length,known=state.filter(s=>s[0]).length,open=5-matches
+const metrics='<div class=grid>'+[['Policy alignment',matches*20+'%',matches+' of 5 records agree',matches],['Evidence coverage',known*20+'%',known+' of 5 periods recorded',known],['Open findings',open,(known-matches)+' conflicts · '+(5-known)+' missing',open]].map(([t,v,h,n],i)=>'<div class=card><b>'+t+'</b><div class=num>'+v+'</div><p>'+h+'</p><div class=bar style="margin-top:12px"><i style="width:'+n*20+'%;background:'+['#26816a','#729d43','#de9562'][i]+'"></i></div></div>').join('')+'</div>'
+let html=page?'<h1>'+names[page]+'</h1>':''
+if(page===0)html+='<section class=hero><svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMax slice"><circle cx="360" cy="112" r="66" fill="#f8d990"/><path fill="#79a77b" d="M0 250Q170 150 250 165T500 88V250"/><path fill="#44836b" d="M0 250Q240 73 500 220V250"/><path fill="#236656" d="M0 250Q350 211 500 130V250"/><path fill="#103e36" d="M60 250Q260 177 500 236V250"/><path stroke="#103e36" stroke-width="7" fill="none" d="M399 230l-5-68-36-30m36 33 42-45m-41 42-2-47"/><path fill="#103e36" d="M305 127Q312 108 342 108Q370 76 402 93Q449 86 458 107Q500 115 479 130Q428 143 375 135Q309 144 305 127"/><path stroke="#f7eccc" stroke-width="2" fill="none" d="M205 65q8-3 14 5 4-8 13-8m-9-17q6-2 10 4 4-6 10-6"/></svg><div><small>Privacy overview</small><h1>Retention review</h1><p>'+ (open?open+' of 5 activities need a retention review.':'All five sample records align with policy.')+'</p><button class=go onclick="go(1)">Review assessment →</button></div></section>'
+if([0,6].includes(page))html+=metrics
+if([0,1,2,3,5,6].includes(page)){
+html+='<section><div class=row><h2>'+(['Needs attention','Retention review','Sample evidence register','Personal data flows','','Remediation queue','Jacaranda Academy · Retention review'][page])+'</h2>'+(page===0?'<button class=link onclick="go(5)">All actions →</button>':'')+'</div>'
+if(page===2)html+='<p>Choose the period stated in each fictional procedure. Changes stay in this browser.</p>'
+if(page===1)html+='<p>Compare each procedure with the school’s sample retention policy. Check the evidence before changing a record.</p>'
+if(!open&&[0,5].includes(page))html+='<p>No outstanding discrepancies.</p>'
+data.forEach(([a,b,c,d,e,f,g],i)=>{
+let s=status(i),n=state[i][0],h=state[i][1]
+if([0,5].includes(page)&&s==='Consistent')return
+let detail=page===3?b+' → '+c+' → '+d:page===2?g:page===5?(n?'Reconcile the procedure with the policy':'Request a documented retention period')+' · '+d:'Policy '+month(e)+' · '+g+' · '+month(n)
+html+='<div class="item row"><div><b>'+a+'</b><p>'+detail+'</p></div>'+tag(s)+(page===2?'<select aria-label="'+a+'" onchange="update('+i+',this.value)">'+opts(n)+'</select>':page===5?'<button onclick="state['+i+'][1]=!state['+i+'][1];save()">'+(h?'In progress':'Start review')+'</button>':page===6?'<span>'+d+'</span>':'<button class=link onclick="simulate('+i+')">Simulate →</button>')+'</div>'
+})
+html+='</section>'
+if(page===6)html+='<button class=primary onclick="print()">Print / Save PDF</button>'
+if([1,5].includes(page))html+='<button class=primary onclick="go(2)">Review evidence</button>'
+}
+if(page===4){
+let d=data[selected],n=state[selected][0]
+html+='<p>Try a different retention period without changing the underlying record.</p><section><label>Activity &nbsp; <select onchange="simulate(+this.value)">'+data.map((a,i)=>'<option value='+i+' '+(i===selected?'selected':'')+'>'+a[0]+'</option>').join('')+'</select></label><div class=flow>'+d[1]+' → '+d[2]+' → '+d[3]+'</div><label>Proposed period &nbsp; <select onchange="proposal=+this.value;render()">'+opts(proposal)+'</select></label></section><div class=grid><div class=card>Policy<h2>'+month(d[4])+'</h2></div><div class=card>Current<h2>'+month(n)+'</h2>'+tag(status(selected))+'</div><div class=card>Proposed<h2>'+month(proposal)+'</h2>'+tag(status(selected,proposal))+'</div></div><section><h2>What changes?</h2>'+(proposal===n?'The period stays the same.':!proposal?'The proposed period is undocumented.':proposal===d[4]?'The proposal matches the sample policy. Confirm the retention trigger and verify deletion in the system before closing the review.':proposal===-1||proposal>d[4]?'Records could remain accessible longer than intended. Review any exceptions.':'Earlier disposal could remove records still needed. Review the purpose and retention trigger.')+'</section>'
+}
+if(page===7)html+='<section>'+[['Policy alignment','The percentage of all five procedures whose recorded periods match the sample policy. A match cannot prove deletion.'],['Evidence coverage','The percentage with a known period, including indefinite retention. Unknowns remain visible.'],['Investigating a conflict','Check the purpose, date the clock starts, relevant exceptions and any legal holds. Ask the process owner for disposal evidence.'],['Testing a change','Open Simulator and compare a proposed period with the current one. Only the Evidence screen edits the underlying sample.']].map(([a,b])=>'<details><summary>'+a+'</summary><p>'+b+'</p></details>').join('')+'</section>'
+document.querySelector('article').innerHTML=html+'<p class=note style="margin-top:20px">Synthetic data · Browser-only demo · Policy comparisons do not establish legal compliance.</p>'
+}
+const base=[
+['Purpose','Can you explain why you need each piece of information you collect?','Look at a blank form. Could you still provide the service without one of its fields? Unnecessary details create avoidable exposure.','Blank form and a list matching each field to a purpose','Review each field with the process owner. Document its purpose or remove it if unnecessary.'],
+['Transparency','Do people know how you use their information before they provide it?','Read the form as a first-time visitor. Can you tell who receives your details and where to ask questions?','Notice shown on the collection form, with its version date','Compare your notice with actual practice and update the collection point.'],
+['Access','Can you show who has access and why?','Check who can open the folder or application. Former team members may still have access.','Dated access review or sign-off reference','Ask the system owner to review access, remove unnecessary permissions and record the review.'],
+['Sharing','Have you checked where information goes outside your team?','Include service providers, messaging apps and emailed spreadsheets. If nothing leaves the team, document how you confirmed this.','Supplier register, agreement or data flow review','List recipients and purposes. Review permissions and safeguards with each recipient.'],
+['Retention','Do you know when to delete records and can you show it happens?','Compare your schedule with actual disposal records. A policy alone cannot show that old copies were removed.','Retention schedule plus a dated disposal review','Confirm the retention trigger and exceptions, then check a sample of records against the schedule.'],
+['Individual requests','Could someone ask to see or correct their information and get a response?','Follow a fictional request from the first email to closure. Look for missed handovers.','Request procedure and a completed practice exercise','Name a contact and walk through a fictional request, including identity checks and response tracking.'],
+['Incident response','Would staff know what to do if they sent a file to the wrong person?','Ask a colleague who they would contact first. A delay can increase the harm to affected people.','Incident procedure and exercise record','Run a short exercise. Document escalation contacts and how notification decisions are made.'],
+['New technology','Do you review privacy risks before changing how information is used?','Imagine introducing AI to summarise records. Check where inputs go, who can see outputs and how errors are challenged.','Change review checklist or impact assessment','Add a privacy review before approval. Compare a lower-data alternative and document the decision.']]
+let questions=base
+const sources=[["ZW_DPA_Childrens_Personal_Information_Guideline.pdf","https://drive.google.com/file/d/1gJyj3Rj1glrjELtBhkcbvPVaOqHF6wsK/view?usp=drivesdk"],["ZW_DPA_Cross_Border_Transfer_Guideline.pdf","https://drive.google.com/file/d/1lK7WPxXGGEI9VqJzZu8Zo9gAX8QWkluY/view?usp=drivesdk"],["ZW_DPA_Licensing_Data_Controllers_Guideline.pdf","https://drive.google.com/file/d/14-Lf1gfHAMMLSmvjx_No4ei6dbHpEEzT/view?usp=drivesdk"],["ZW_POTRAZ_Data_Breach_Notification_and_Handling.pdf","https://drive.google.com/file/d/1dlDFiBsOqX99kaECu3kyAPlO7Dnt7Aqo/view?usp=drivesdk"],["ZW_DPA_Implementation_Guidelines_2025.pdf","https://drive.google.com/file/d/10624x5XEa_WSdE7lry6TeSoWNtawQW_M/view?usp=drivesdk"],["ZW_DP1_Licence_Application_and_Renewal.pdf","https://drive.google.com/file/d/12JRuwGCiDd6vY1z5SODUO2uBUk05Bvl8/view?usp=drivesdk"],["ZW_SI_155_2024_Licensing_and_DPOs.pdf","https://drive.google.com/file/d/11ZJnMfw8uoHDBI0MQ1Y4K4QTHLs1oErw/view?usp=drivesdk"],["ZW_Cyber_and_Data_Protection_Act_2021.pdf","https://drive.google.com/file/d/1CJXIVb31MldSCOCabBA8z0sU8nlsUhi5/view?usp=drivesdk"]]
+const matrix=`Scope|Act §4|Have you documented why this activity falls within or outside the Act?|Scope note and organisational role
+Licensing|SI 155 §§3–8|Have you established the licence category or documented an applicable exemption?|DP1, licence or exemption assessment
+Renewal|SI 155 §§5,10|Are renewal dates and changes to registered details tracked?|Licence calendar and change log
+Privacy lead|SI 155 §§12–14|Have you checked DPO appointment, qualifications and notification requirements?|Appointment letter, credentials and DP2
+Authority notices|Act §§20–23|Have you checked which processing notices and authorisations apply?|Submission record and authorisation decision
+Governance|Act §24 · Guidance 1|Has management approved privacy responsibilities and resources?|Approved policy, named roles and meeting minutes
+Inventory|Act §§7–9|Can you trace each data category to its purpose and system?|Process register with sources and recipients
+Lawful processing|Act §§9–10|Have you recorded a lawful basis for each use of ordinary information?|Basis register and approval
+Consent|Act §§10–12|Where consent is used, can you show how it was obtained and withdrawn?|Versioned consent records and withdrawal test
+Purpose changes|Act §9|Are new uses reviewed against the original purpose?|Change request and compatibility decision
+Accuracy|Act §7|How do you check accuracy and correct outdated records?|Quality review and correction log
+Direct collection|Act §15|Does the collection notice explain the required information to the person?|Current form and notice
+Indirect collection|Act §16|When another source provides data, do you review what people must be told?|Source register and notice delivery record
+Rights tracking|Act §14 · Guidance 3|Do you log requests, applicable deadlines and actual responses?|Request register with dated outcomes
+Representation|Act §27|Do you check who can act for someone unable to represent themselves?|Authority verification procedure
+Confidentiality|Act §17|Are staff and contractors limited to authorised instructions?|Signed duties and access rules
+Security|Act §18 · SI 155 §16|Have you checked technical and organisational safeguards against identified risks?|Risk assessment and control test results
+Recovery|Guidance 4|Can you restore records safely after loss or disruption?|Restore exercise and follow-up findings
+Breach register|SI 155 §17(4)|Can staff detect, investigate and record every personal data breach?|Incident register and escalation test
+Authority reporting|Act §19 · SI 155 §17|Can the controller notify the Authority using DP3 within 24 hours of awareness?|Timed exercise, DP3 and reporting procedure
+High-risk breach|SI 155 §17(3)|Can affected people be informed within 72 hours in qualifying high-risk cases?|Risk decision and communication plan
+Follow-up|SI 155 §17(5)|Can you track 14-day information requests and the 21-day investigation report following notification?|Response tracker and investigation timetable
+Disposal|Act §7 · Guidance 6|Do disposal controls cover archives, exports and copies?|Disposal records and exception approvals
+Training|SI 155 §11 · Guidance 7|Do induction and refresher training cover privacy and breach reporting?|Training materials, attendance and knowledge checks
+Impact review|Guidance 8|Are high-risk activities assessed and reassessed when circumstances change?|Impact assessment, review date and outstanding risks
+Risk ownership|Guidance 8|Is someone accountable for resolving each risk and checking effectiveness?|Risk register and closure evidence
+Processors|Act §§17–18 · Guidance 2|Have you reviewed agreements, instructions and safeguards for each provider?|Processing agreement and supplier review|vendor
+Children|Act §26 · Children guideline|How do you establish and document authority to act for a child?|Age checks and representative verification|child
+Sensitive information|Act §11|Have you checked each sensitive category against applicable processing conditions?|Conditions register and safeguards|sensitive
+Health and biometrics|Act §12|Have you assessed special conditions for medical, biometric or genetic information?|Special category review and restricted access log|sensitive
+Transfers|Act §§28–29|Have you mapped destinations and assessed protection in each country?|Transfer map and destination assessment|transfer
+Transfer approvals|Act §§28–29 · Guidance 5|Have you checked safeguards, required approvals and disclosures for overseas transfers?|Authorisation decision, agreement and notice|transfer
+Automated decisions|Act §25|Can people challenge relevant automated decisions and obtain appropriate review?|Decision record and human review procedure|ai`.split('\n').map(row=>row.split('|'))
+const flags={vendor:'External suppliers',child:'Children',sensitive:'Sensitive, health or biometric information',transfer:'Foreign hosting or overseas access',ai:'Automated decisions or AI'}
+function selectFramework(w){
+ questions=base.slice()
+ if(w?.framework!=='ZW1')return
+ questions=questions.map((x,i)=>[...x.slice(0,4),x[4],['Act §§7–10','Act §§15–16','Act §§17–18','Act §§17–18,28–29','Act §7 · Guidance 6','Act §14','Act §19 · SI 155 §17','Act §25 · Guidance 8'][i]])
+ for(const [topic,law,q,proof,flag] of matrix)if(!flag||w.flags?.includes(flag))questions.push([topic,q,'Zimbabwe · '+law+'. Check how this works in practice. If outside scope, explain why.',proof,'Ask the process owner to check: '+q+' Record the result using '+proof.toLowerCase()+'.',law])
+ if([2,3].includes(w.revision))questions.push(...supplement)
+ if(w.revision===3)questions=questions.map(row=>{
+ const extra=clarifications[row[0]]
+ return extra?[row[0],extra[1],extra[2],extra[3],'Confirm the following with the process owner. '+extra[1],extra[0]]:row
+ })
+}
+const clarifications={
+ Licensing:['SI 155 §§3–8','Can you show the applicable licence category or exemption and any remaining registration duties?','Check section 8(2) separately for exempt controllers under section 8(1)(b) and (c).','DP1, licence or exemption record and registration evidence'],
+ Renewal:['SI 155 §5','Does the renewal calendar allow at least three months before expiry for the DP1 renewal process?','Check the 12-month term, fee, submission date and any licence conditions.','Licence, calendar and dated submission receipt'],
+ 'Privacy lead':['SI 155 §§10(1),12–14','Is the DPO appointed, qualified and notified on DP2, with continuing professional training?','Check appointment, certification, training and assigned functions.','DP2 receipt, appointment and training records'],
+ 'DPO changes':['SI 155 §12(3)–(5)','Are relevant contact changes and departures notified within 14 days and replacements appointed within 90 days of contract termination?','Check phone, email and physical address changes and written notices of resignation or dismissal.','Change dates, notices and replacement appointment'],
+ 'Authority notices':['Act §§20–23 · SI 155 §10(2)','Can you demonstrate required processing notifications and authorisations?','Check all processing activities, changes to indirectly collected data, intended overseas sharing and biometric or genetic processing.','Notification log, receipts and authorisation decisions'],
+ Recovery:['SI 155 §16(4)–(5) · Guidance 4','Can you restore data and access promptly after an incident and show tested improvements?','Compare actual recovery time and data loss against documented service needs.','Restore results, integrity checks and remediation log'],
+ Processors:['Act §§17–18 · SI 155 §10(4)(f)','Does each processor have a written agreement or legal instrument requiring security measures?','Check the actual services, instructions and safeguards against the agreement.','Signed terms and operating evidence'],
+ Children:['Act §26 · SI 155 §10(5)','Do you verify parental or guardian consent, conduct regular impact assessments and prevent automated decisions affecting children’s rights?','Check representation, privacy by design and default, verification efforts and system settings. Use Partly if only some measures operate.','Consent checks, impact assessment, design review and decision rules'],
+ 'Automated decisions':['Act §25 · SI 155 §10(3),(5)(f)','Do you prevent solely automated decisions with legal or similarly significant effects unless an applicable exception is documented?','Check profiling, consent or statutory authority. Apply the separate restriction for children. Human review is a suggested safeguard.','Decision inventory, exception basis and review records'],
+ 'Transfer approvals':['Act §§28–29 · SI 155 §10(2)(c)','Can you show notice to the Authority of intended overseas sharing and support for the transfer conditions?','Check destination protections and applicable conditions separately from notification.','Notification, destination review and supporting agreements'],
+ 'Follow-up':['SI 155 §17(5)','Can you respond to breach information requests within 14 days and conclude investigations and submit a report within 21 days of notification?','Track the request and notification dates separately.','Dated requests, responses and report receipt'],
+ Withdrawal:['Act §§11(2),12(2) · Guidance 2','Where consent is withdrawn, do you assess the consequences for each processing activity?','Check how recipients are informed and whether any other lawful duty applies.','Withdrawal record and follow-up checks']
+}
+const supplement=[
+['Withdrawal','Can people withdraw consent and can you show the change reached downstream systems?','Check a fictional withdrawal across recipients.','Withdrawal log and process test','Trace the change to all relevant recipients.','Act §§10–11,14'],
+['Correction','Can inaccurate records be corrected wherever they have been shared?','Trace one correction from intake to closure.','Correction ticket and confirmation','Review correction routing and retain closure evidence.','Act §§7,14'],
+['Breach drills','Has the breach reporting process been tested with staff?','Use a misdirected email exercise.','Training attendance and timed response','Run a short drill and document delays.','SI 155 §§11,17'],
+['DPO changes','Have changes in DPO designation and notifications been tracked?','Check appointments and departures.','Designation record and notification receipt','Reconcile designation history to notifications.','SI 155 §§12–14'],
+['Codes','Where a code is relied upon, has its approval and applicability been checked?','Identify the approved version and its scope.','Code register and decision','Confirm applicability before relying on a code.','Act §30 · SI 155 §15'],
+['Reporting concerns','Are whistleblower identities protected when concerns are investigated?','Review who can access a confidential report.','Restricted reporting process and access review','Document confidential escalation and access restrictions.','Act §31']]
+const setup='<label>Review type<select name=scope><option value="ZW1">Zimbabwe privacy review</option><option value="quick">Quick check · 8 questions</option></select></label><fieldset><legend>What does this activity involve?</legend>Leave an item checked if unsure. These choices tailor the Zimbabwe review.'+Object.entries(flags).map(([k,v])=>'<label><input type=checkbox checked name=flag value="'+k+'"> '+v+'</label>').join('')+'</fieldset>'
+
+async function tool(op,extra={}){
+ await renew();const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,client:reviews[current]?.orgId||"",...extra})})
+ if(!r.ok){
+ const data=await r.json().catch(()=>({}))
+ const msg={401:'Sign in again.',403:'Check the owner ID, access grant and verified email.',409:'This workspace changed. Reload and check the latest version.',413:'Choose a file up to 3 MB.',429:'Daily allowance reached. Try again tomorrow.',502:'Processing is temporarily unavailable. Check My evidence before retrying.',504:'Processing timed out. Check My evidence before retrying.'}
+ throw Error(msg[r.status]||([400,422].includes(r.status)&&data.message)||(op==='upload'?'Check the file type, size and text layer, then retry.':'Unable to complete this request. Check your inputs and try again.'))
+ }
+ return r.json()
+}
+const catalogue=["AU_Malabo_Convention.pdf","BW_Data_Protection_Act_2024_Gazette.pdf","CNIL_Privacy_Impact_Assessment_Methodology.pdf","EDPB_Article25_Privacy_by_Design_and_Default.pdf","EU_GDPR_2016_679.pdf","EU_International_Transfer_SCCs_2021_914.pdf","IN_Digital_Personal_Data_Protection_Act_2023.pdf","IN_Digital_Personal_Data_Protection_Rules_2025.pdf","KE_Data_Protection_Act_2019.pdf","KE_Data_Protection_General_Regulations_2021.pdf","MU_Data_Protection_Act_2017.pdf","NG_Data_Protection_Act_2023.pdf","NG_General_Application_and_Implementation_Directive_2025.pdf","NIST_AI_RMF_1_0.pdf","NIST_Cybersecurity_Framework_2_0.pdf","NIST_Privacy_Framework_1_1_Core.pdf","NIST_Privacy_Framework_1_1_Final.pdf","NIST_SP800_53r5_Security_and_Privacy_Controls.pdf","OECD_Privacy_Guidelines.pdf","SADC_Model_Law_Data_Protection_ITU_HIPSSA.pdf","Singapore_PDPC_Data_Protection_Management_Programme.pdf","TZ_Personal_Data_Protection_Act_2022.pdf","UK_Data_Protection_Act_2018_as_enacted.pdf","UK_Data_Use_and_Access_Act_2025_as_enacted.pdf","US_California_CCPA_Act.pdf","US_California_CCPA_effective_2026.pdf","ZA_POPIA_Act_4_of_2013.pdf","ZA_POPIA_Regulations_2025.pdf","ZW_Cyber_and_Data_Protection_Act_2021.pdf","ZW_DP1_Licence_Application_and_Renewal.pdf","ZW_DPA_Childrens_Personal_Information_Guideline.pdf","ZW_DPA_Cross_Border_Transfer_Guideline.pdf","ZW_DPA_Implementation_Guidelines_2025.pdf","ZW_DPA_Licensing_Data_Controllers_Guideline.pdf","ZW_POTRAZ_Data_Breach_Notification_and_Handling.pdf","ZW_SI_155_2024_Licensing_and_DPOs.pdf"]
+const displayName=x=>String(x||'').replace(/^[a-f0-9]{10}-/,'')
+function optionTitle(id,titles){
+ const same=Object.keys(titles).filter(k=>titles[k]===titles[id])
+ return safe(titles[id])+(!/^[a-f0-9]{32}-org[a-f0-9]{32}[.]/.test(id)&&id.length>12?' · account file':'')+(same.length>1?' · copy '+(same.indexOf(id)+1)+' of '+same.length:'')
+}
+function reportSummary(w){
+ const actions=questions.map((q,i)=>({q,r:w.a[i]})).filter(x=>issue(x.r)).sort((a,b)=>(a.r.due||'9999').localeCompare(b.r.due||'9999'))
+ const missing=actions.filter(x=>!x.r.owner||!x.r.due).length
+ const today=new Date(Date.now()+7200000).toISOString().slice(0,10)
+ const late=actions.filter(x=>x.r.due&&x.r.due<today).length
+ const incomplete=questions.length-w.a.filter(Boolean).length
+ return '<section class="executive"><small>Management summary · '+(incomplete?'Interim':'Self-assessed')+'</small><h2>'+actions.length+' actions · '+late+' overdue</h2><p>'+incomplete+' unanswered checks. '+missing+' actions need an owner or a deadline. '+(missing?'Assign responsibility before accepting the plan.':late?'Review overdue work with the responsible roles.':'Confirm the evidence before closing the review.')+'</p>'+(actions.length?'<h3>Action register</h3><table><thead><tr><th>Area</th><th>Response</th><th>Owner</th><th>Due</th></tr></thead><tbody>'+actions.map(({q,r})=>'<tr><td>'+safe(q[0])+'</td><td>'+safe(why(r))+'</td><td>'+safe(r.owner||'Unassigned')+'</td><td>'+safe(r.due||'Unscheduled')+'</td></tr>').join('')+'</tbody></table>':'')+(w.flow?'<h3>Current processing activity</h3><p>'+w.flow.map((x,i)=>fields[i]+' · '+safe(x)).join('<br>')+'</p>':'')+'</section>'
+}
+function passages(x){
+ return (x.summary?'<div class=flow><b>AI draft · confirm against the excerpts</b><p>'+safe(x.summary)+'</p></div>':'')+(x.hits.map(([,name,page,s],i)=>'<details><summary>['+(i+1)+'] '+safe(name)+' · '+(/pdf$/i.test(name)?'page ':'block ')+page+'</summary>'+safe(s)+'</details>').join('')||'No matching text. Try a different term.')
+}
+function libraryUI(){
+ el('article').innerHTML='<small>Research · 36 documents</small><h1>Privacy library</h1><section><form id=research><label>Search for a topic or ask a question<input required maxlength=250 name=q placeholder="When should a controller report a breach?"></label><label><input type=checkbox name=zw checked> Zimbabwe sources only</label><label><input type=checkbox name=ai> Summarise matching passages using Bedrock</label><button class=primary>Search documents</button></form><div id=hits></div></section><details><summary>All 36 source filenames</summary>'+catalogue.map(n=>'<p>'+safe(n)+'</p>').join('')+'</details>'
+ el('#research').onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),out=el('#hits');out.textContent='Searching…';try{out.innerHTML=passages(await tool('search',{query:d.get('q'),zw:d.has('zw'),ai:d.has('ai')}))}catch(err){out.textContent=err.message}}
+}
+async function mapping(file){
+ const out=el('#matches');if(!out)return;if(!reviews[current]){out.textContent='Create a review first.';return}
+ selectFramework(reviews[current])
+ out.textContent='File saved. Matching questions…'
+ try{const {links,blank}=await tool('map',{file,questions:questions.map(x=>x[0]+' '+x[1]+' '+x[3])})
+ out.innerHTML='<h2>Possible matches · '+safe(reviews[current].activity)+'</h2><p>Based on shared words. Open a question to confirm the evidence.</p>'+(blank.length?'No text on pages '+blank.join(', '):'')+(links.map(([,i,n,s])=>'<section><b>'+safe(questions[i][0])+' · page or block '+n+'</b><p>'+safe(s)+'</p><button class=match>Review question</button></section>').join('')||'No close matches.')
+ out.querySelectorAll('.match').forEach((btn,j)=>btn.onclick=()=>{move(links[j][1]);checkFiles(file)})
+ }catch(e){out.textContent=e.message}
+}
+function score(w){
+ const valid=questions.length-w.a.filter(r=>r?.answer===4).length
+ const covered=w.a.filter(r=>r?.answer!==4&&r?.attachment&&r.ref).length
+ const supported=w.a.reduce((n,r)=>n+(r?.attachment&&r.ref?(r.answer===0?1:r.answer===1?.5:0):0),0)
+ const percent=x=>valid?Math.round(100*x/valid)+'%':'N/A'
+ return '<section><small>Hunhu · internal assessment · '+new Date().toLocaleDateString('en-GB')+'</small><h2>'+safe(w.name)+' / '+safe(w.activity)+'</h2><div class=grid><div><b>Evidence-linked score</b><div class=num>'+percent(supported)+'</div></div><div><b>File coverage</b><div class=num>'+percent(covered)+'</div></div><div><b>Follow-up actions</b><div class=num>'+w.a.filter(issue).length+'</div></div></div><p>Of '+valid+' applicable checks, a reviewer-linked Yes earns one point and Partly earns half. Everything else earns zero. Exclusions are omitted. File links record past review and do not prove compliance or current file availability.</p></section>'
+}
+const fields=['People affected','Data collected','System or supplier','Storage country','Retention in months','AI makes decisions (yes/no)']
+function compareFlow(v,next){
+ return ['Review representation, notice and vulnerability of affected groups.','Check necessity, purpose and special data conditions.','Check supplier instructions, access and contract terms.','Check transfer conditions, destination safeguards and approvals under sections 28–29.',+next[4]>+v[4]?'Longer exposure. Document why the additional months are necessary.':'Check legal holds and minimum retention before earlier disposal.',next[5]==='yes'?'Screen automated decisions under section 25. Consider human review and a challenge route.':'Confirm the human decision process.'].flatMap((tip,i)=>v[i]===next[i]?[]:[[i,tip]])
+}
+function activate(id){
+ const group=el('#'+id)?.closest('details');if(group)group.open=true
+ document.querySelectorAll('nav button').forEach(btn=>btn.classList.toggle('active',btn.id===id))
+ window.scrollTo(0,0)
+}
+async function panel(tab){
+ activate(tab)
+ if(tab==='library'&&token)return libraryUI()
+ if(tab==='library'&&!token){} 
+
+ if(tab==='library'){
+ el('article').innerHTML='<h1>Zimbabwe reference library</h1><p>Sign in to search all 36 documents and ask AI.</p><p>ZW1 · Draft self-assessment. Source documents open in Drive subject to your access. Guidance numbers refer to assessment themes. Confirm legal applicability with a qualified reviewer.</p>'+sources.map(([title,url])=>'<section><a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(title)+'</a></section>').join('');return}
+ if(!token){login();return}
+ const box=el('article');box.innerHTML='<p>Loading…</p>'
+ try{
+ let data=await tool(tab)
+ if(box.innerHTML!=='<p>Loading…</p>')return
+ if(tab==='history')box.innerHTML='<h2>Activity log</h2>'+(await tool('audit')).events.map(([ts,op,code])=>'<p>'+new Date(+ts).toLocaleString()+' · '+safe(op)+' · '+safe(code)+'</p>').join('')+'<h1>Save history</h1><p>Workspace versions and review counts, newest first.</p>'+data.items.map(([v,ts,n,changes])=>'<section>Version '+v+' · '+new Date(ts*1000).toLocaleString()+' · '+n+' reviews · '+safe(changes)+'</section>').join('')+(data.items.length?'':'No saves yet.')
+ if(tab==='team'){
+ box.innerHTML='<h1>Workspace access</h1><section><h2>Share an organisation</h2><p>Viewers with a matching verified email can read current and future reviews in the selected organisation, answers and evidence references. Files stay private. Share this owner ID separately.</p><code>'+safe(data.id)+'</code><form id=grant><label>Organisation alias<select name=scope required>'+orgOptions()+'</select></label><label>Role<select name=role><option value="viewer">Viewer</option><option value="reviewer">Reviewer · may leave notes</option></select></label><label>Verified email<input name=email type=email required></label><button>Save access</button></form>'+data.users.map((x,i)=>'<p>'+safe(x)+' · '+safe(data.scopes?.[i])+' <button class=revoke>Revoke</button></p>').join('')+'</section><section><h2>Open a shared workspace</h2><form id=view><label>Owner ID<input name=id required></label><button>View reviews</button></form><div id=shared></div></section><section><h2>Reviewer notes</h2>'+data.notes.map(n=>'<p>'+safe(n)+'</p>').join('')+'</section>'
+ el('#grant').onsubmit=e=>{e.preventDefault();if(confirm('Grant access to all reviews of the selected organisation?'))tool('grant',{role:new FormData(e.target).get('role'),scope:new FormData(e.target).get('scope'),email:new FormData(e.target).get('email')}).then(()=>panel(tab)).catch(alert)}
+ document.querySelectorAll('.revoke').forEach((btn,i)=>btn.onclick=()=>tool('revoke',{email:data.users[i]}).then(()=>panel(tab)).catch(alert))
+ el('#view').onsubmit=async e=>{e.preventDefault();el('#shared').textContent='';try{let x=await tool('view',{id:new FormData(e.target).get('id').trim()});el('#shared').innerHTML=x.reviews.map(w=>{selectFramework(w);return '<h2>'+safe(w.name)+' · '+safe(w.activity)+'</h2>'+w.a.map((a,i)=>a?'<p>'+safe(questions[i]?.[0])+' · '+safe(answers[a.answer])+' · '+safe(displayName(a.ref))+'</p>':'').join('')}).join('')||'No reviews';selectFramework(reviews[current]);if(x.reviewer){const owner=new FormData(e.target).get('id').trim();el('#shared').insertAdjacentHTML('beforeend','<button id=note>Leave a review note</button>');el('#note').onclick=async()=>{const note=prompt('Feedback for the workspace owner');if(note?.trim())try{await tool('note',{id:owner,note});alert('Note saved.')}catch(e){alert(e.message)}}}}catch(err){alert(err.message)}}
+ }
+ if(tab==='list'){
+ box.innerHTML='<h1>My evidence</h1><p>'+safe(reviews[current]?.name||'Account files')+' · New uploads follow the selected client. Older account files are visible across your clients. Confirm the owner before linking.</p><section><p>Use fictional files only. Wait for the malware scan before processing. Files without a clean result are blocked. Upload a UTF-8 text file or a text PDF (up to 60 pages) or DOCX up to 3 MB. Files are private to your account. Deleting a review leaves its files here.</p><input id=file type=file accept=".txt,.docx,.pdf"><label><input type=checkbox id=fill> Draft a route on the data map after upload using Bedrock (up to 8,700 characters prioritised by activity). Select a review first.</label><button id=upload>Upload file</button></section>'+data.files.map(x=>'<section>'+optionTitle(x,data.titles)+' <button class=map>Suggest matches</button> <button class=remove>Delete file</button></section>').join('')+'<div id=matches></div><p>To compare a file with a question, open a guided review and select Check evidence.</p>'
+ document.querySelectorAll('.map').forEach((b,i)=>b.onclick=()=>mapping(data.files[i]))
+ el('#upload').onclick=()=>{const auto=el('#fill').checked,w=reviews[current];if(auto&&!w)return show(4);upload(async file=>{if(auto&&w===reviews[current])return twin(flows(w).length,file);await panel(tab);if(reviews[current])await mapping(file)})}
+ document.querySelectorAll('.remove').forEach((btn,i)=>btn.onclick=()=>{if(confirm('Permanently delete this evidence file? Linked answers will need new evidence. Saved map excerpts remain.'))tool('remove',{file:data.files[i]}).then(async()=>{for(const w of reviews)for(const a of w.a)if(a?.attachment===data.files[i])Object.assign(a,{attachment:null,ref:'',missing:true});if(await persist())panel(tab)}).catch(alert)})
+ }
+ }catch(e){box.textContent=e.message}
+}
+async function upload(cb){
+ let f=el('#file').files[0]
+ if(!f||!f.size||f.size>3000000||!/[.](pdf|docx|txt)$/i.test(f.name))return alert('Choose a .txt, .docx or .pdf file up to 3 MB.')
+ const button=el('#upload'),label=button.textContent;button.disabled=true;button.textContent='Uploading and scanning…'
+ try{let raw=await f.arrayBuffer(),s='';for(let b of new Uint8Array(raw))s+=String.fromCharCode(b);if(!button.isConnected)return;let x=await tool('upload',{name:f.name,data:btoa(s)});if(button.isConnected)await cb(x.file)}catch(e){alert(e.message)}finally{button.disabled=false;button.textContent=label}
+}
+async function checkFiles(preferred){
+ const target=el('#reviewFiles'),q=questions[step][1]
+ try{
+ let {files,titles}=await tool('list')
+ if(!target.isConnected)return
+ target.innerHTML='<p>Fictional data only. Text PDF, DOCX or UTF-8 TXT up to 3 MB.</p><input type=file accept=".pdf,.docx,.txt" id=file><button type=button id=upload>Upload</button>'+(files.length?'<p>Analyse sends selected matching excerpts to Amazon Bedrock. Single-page scans use Textract. Multi-page scans need a text layer. Check the source yourself before accepting any suggestion.</p><select aria-label="Evidence file" id=chosen>'+files.map(x=>'<option value="'+safe(x)+'">'+optionTitle(x,titles)+'</option>').join('')+'</select> <label>Compare with<select id=second><option value="">No second file</option>'+files.map(x=>'<option value="'+safe(x)+'">'+optionTitle(x,titles)+'</option>').join('')+'</select></label><button type=button id=analyse>Analyse with AI</button><div id=insight></div>':'')
+ el('#upload').onclick=()=>upload(checkFiles)
+ if(!files.length)return
+ if(preferred)el('#chosen').value=preferred
+ el('#analyse').onclick=async e=>{
+ let out=el('#insight'),file=el('#chosen').value
+ out.textContent='Checking the document…';e.target.disabled=true
+ try{let second=el('#second').value;if(file===second)throw Error('Choose two different files.');let x=await tool(second?'compare':'analyse',{file,second,question:q});out.innerHTML=passages(x)+'<button type=button id=accept>Link first file after review</button>';out.querySelector('#accept').onclick=()=>{if(el('#question').elements.answer.value==='4')return alert('Select an applicable answer before linking evidence.');let input=el('#question').elements.ref;input.value=titles[file];input.dataset.link=file;input.oninput=()=>delete input.dataset.link}}catch(err){out.textContent=err.message}finally{e.target.disabled=false}
+ }
+ }catch(err){target.textContent=err.message}
+}
+const answers=['Yes','Partly','No','Unsure','Not applicable'],storeKey='hunhu.assess.2',el=s=>document.querySelector(s)
+const safe=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function orgOptions(){return [...new Map(reviews.filter(w=>w.orgId).map(w=>[w.orgId,w.name]))].map(([id,n])=>'<option value="'+safe(id)+'">'+safe(n)+' · '+safe(id.slice(-5))+'</option>').join('')}
+let reviews=JSON.parse(localStorage.getItem(storeKey)||'[]'),current=0,step=0,screen=0
+const header=el('header').innerHTML,art=document.querySelector('strong').innerHTML
+const landscape=()=>{render();return el('.hero svg').outerHTML}
+page=0
+const scenery=landscape()
+function demo(){el('header').innerHTML='<button onclick="show(0)">← My workspace</button>'+header;go(0)}
+function issue(r){return !!r&&r.answer!==4&&(r.answer!==0||!r.ref)}
+function why(r){return !r?'Unanswered':r.answer===0?r.ref?'Reference recorded':'Evidence needed':answers[r.answer]}
+function todo(i,r){return r.answer===0?'Find and record a reference. Try '+questions[i][3]+'.':questions[i][4]}
+function move(i){step=i;show(1)}
+function show(p){
+ screen=p
+ selectFramework(reviews[current])
+ let total=questions.length
+ let w=reviews[current],a=w?.a||[],done=a.filter(Boolean).length,gaps=a.filter(issue).length,next=questions.findIndex((_,i)=>!a[i])
+ let labels=['Overview','Guided review','Action plan','Report']
+ el('nav').innerHTML='<small>My workspace</small>'+labels.map((s,i)=>'<button class="'+(i===p?'active':'')+'" onclick="show('+i+')">'+(i+1)+'　'+s+'</button>').join('')+'<small>Explore</small><button onclick="demo()">↗ School simulator demo</button>'
+ el('aside footer').innerHTML='Private to this browser profile<br>Use fictional examples'
+ el('header').innerHTML='<b>Privacy workspace</b><div class=row>'+(reviews.length?'<select aria-label="Switch review" onchange="current=+this.value;step=0;show(0)">'+reviews.map((r,i)=>'<option value="'+i+'" '+(current===i?'selected':'')+'>'+safe(r.name)+' · '+safe(r.activity)+' · '+safe(r.orgId?.slice(-5)||'local')+'</option>').join('')+'</select>':'')+'<button onclick="show(4)">+ New review</button></div>'
+ el('header').insertAdjacentHTML('beforeend',token?'<div class=row><b>Cloud workspace · v'+version+'</b><button onclick="logout()">Sign out</button></div>':'<div class=row><button class=link onclick="login()">Sign in</button><button class=primary onclick="login(1)">Create account</button></div>')
+ el('nav').insertAdjacentHTML('beforeend','<button id=library>Privacy library</button>'+(token?'<button id=deskNav onclick="desk()">DPO desk · '+reminders().filter(x=>urgency(x.due)!=='Later').length+'</button><button id=riskNav onclick="Risk.home()">Assessments</button><button id=piaNav onclick="PIA.home()">Impact assessments</button><button id=mapNav onclick="twin()">Data map</button><button id=opsNav onclick="operations()">Operations</button><button id=list>My evidence</button><button id=team>Workspace access</button><button id=history>Save history</button>':''))
+ if(token)Practice.nav(p)
+ for(let tab of ['library','list','team','history']){let btn=el('#'+tab);if(btn)btn.onclick=()=>panel(tab)}
+ let title=w?safe(w.name)+' · '+safe(w.activity)+(w.framework==='ZW1'?' · Zimbabwe ZW1':' · Quick check'):'Start here'
+ let html=''
+ if(!w&&p!==4)html='<section class=hero>'+scenery+'<div><small>Welcome to Hunhu</small><h1>How well do you protect personal information?</h1><p>Start with one activity, like hiring staff. Sign in for evidence, maps and case tracking. Choose a quick check or a Zimbabwe review and get a list of what to fix first.</p><button class=go onclick="show(4)">Start my first review →</button></div></section><div class=grid>'+['Choose an activity|Use a fictional example. You only need a name and a process.','Check your practices|We explain what to look for. Choose Unsure whenever you need help.','Leave with a plan|Assign each gap to a role, set dates and save a report.'].map((x,i)=>'<div class=card><small>Step 0'+(i+1)+'</small><h2>'+x.split('|')[0]+'</h2><p>'+x.split('|')[1]+'</p></div>').join('')+'</div><section><h2>Prefer to explore first?</h2><p>See why a school keeping applications indefinitely conflicts with its own 12-month policy. Try changing the period without editing the original record.</p><button onclick="demo()">Explore school example →</button></section>'
+ else if(p===4)html='<h1>What are you reviewing?</h1><section><form id=start><p>Choose one process so the results are specific. You can add another review later.</p><label>Workspace<select name=existing onchange="this.form.elements.org.required=!this.value;this.form.elements.org.disabled=!!this.value"><option value="">Create a separate organisation</option>'+orgOptions()+'</select></label><label>New organisation alias<input name=org placeholder="e.g. Sunrise Clinic" maxlength=55 required pattern=".*\\S.*"></label><label>Activity<input name=activity required maxlength=70 pattern=".*\\S.*" placeholder="e.g. Registering new patients"></label>'+setup+'<p>Use fictional labels only. Do not enter personal details or confidential information.</p><button class=primary>Start guided review →</button> <button type=button onclick="show(0)">Cancel</button></form></section>'
+ else if(p===0)html='<section class=hero>'+scenery+'<div><small>'+title+'</small><h1>'+(next<0?'Review complete':'Your next step')+'</h1><p>'+(next<0?gaps+' areas need follow-up. Review the actions and save a copy.':questions[next][1])+'</p><button class=go onclick="'+(next<0?'show(2)':'move('+next+')')+'">'+(next<0?'See action plan':'Continue review')+' →</button></div></section><section><h2>'+done+' of '+total+' answered · '+gaps+' open actions</h2><div class=bar><i style="width:'+done*100/total+'%"></i></div><p>Progress counts answers, including Unsure. It is not a compliance score.</p>'+questions.map(([t],i)=>'<div class="row item"><b>'+t+'</b><span>'+why(a[i])+'</span><button class=link onclick="move('+i+')">'+(a[i]?'Edit':'Answer')+' →</button></div>').join('')+'</section>'
+ else if(p===1){
+ let [t,q,h,e]=questions[step],r=a[step]||{}
+ html='<small>'+title+' · Question '+(step+1)+' of '+total+'</small><section><h2>'+t+'</h2><h1 style="font-size:26px">'+q+'</h1><small>'+safe(questions[step][5]||'Practice check')+'</small><p>'+h+'</p><form id=question><div class=choices>'+answers.map((s,i)=>'<label><input type=radio required name=answer value='+i+' '+(r.answer===i?'checked':'')+'> '+s+'</label>').join('')+'</div>'+(token?'<button type=button onclick="checkFiles()">Check evidence</button><div id=reviewFiles></div>':'<p>Sign in to upload evidence and run AI checks.</p>')+'<label>Evidence reference or reason for exclusion<input name=ref maxlength=600 value="'+safe(r.attachment?r.ref:displayName(r.ref))+'" placeholder="e.g. Review checklist, section 2"></label><p>Look for '+e+'. A Yes without a reference creates a follow-up action.</p><button class=primary>Save and '+(next<0||done===total-1&&!a[step]?'view plan':'continue')+' →</button> <button type=button onclick="show(0)">Exit without saving</button></form></section>'
+ }else{
+ let report=p===3
+ html='<small>'+title+'</small><h1>'+(report?'Privacy review':'Your action plan')+'</h1><p>'+done+' of '+total+' answered · '+gaps+' actions open · '+(total-done)+' unanswered</p>'
+ if(next>=0)html+='<button class=primary onclick="move('+next+')">Finish unanswered questions →</button>'
+ if(!report&&!gaps)html+='<section>'+(done===total?'All items have a reference or exclusion reason. Check that each source supports the answer.':'No actions generated from saved answers yet.')+'</section>'
+ questions.forEach(([t,q],i)=>{
+ let r=a[i]
+ if(!report&&!issue(r))return
+ html+='<section><small>'+why(r)+'</small><h2>'+t+'</h2><small>'+safe(questions[i][5]||'Practice check')+'</small><p>'+q+'</p>'+(r?'<b>'+answers[r.answer]+'</b> · '+safe((r.attachment?r.ref:displayName(r.ref))||'No evidence reference'):'')
+ if(issue(r))html+='<div class=flow>'+todo(i,r)+'</div>'+(report?safe(r.owner||'Unassigned')+' · '+safe(r.due||'No date'):'<form class=plan data-index="'+i+'"><label>Responsible role<input name=owner required maxlength=60 placeholder="e.g. HR lead" value="'+safe(r.owner)+'"></label><label>Target date<input name=due type=date required value="'+safe(r.due)+'"></label><button>Save action</button> <output></output></form>')
+ html+='<button class=link onclick="move('+i+')">Review answer →</button></section>'
+ })
+ html+=report?'<button class=primary onclick="print()">Print / Save PDF</button>':'<p>To resolve a gap, revisit the answer after completing the work and record the supporting reference.</p><button class=primary onclick="show(3)">View report →</button>'
+ }
+ el('article').innerHTML=html+'<p class=note>Development preview · Saved answers stay in this browser only. Clearing site data removes them. This is a self-assessment. References are not independently verified.</p>'
+ if(token)el('aside footer').textContent='Cloud workspace · Fictional data only';if(token)el('article .note').textContent='Development · Saved to your account. Use synthetic data only. Evidence references are self-reported.'
+ if(token&&p===0){if(current<0)el('article').innerHTML='<section><h2>Independent records</h2><p>These records have no client link. Select a client in the header to return to client work.</p><button onclick="Risk.home()">Risk assessments</button> <button onclick="PIA.home()">Impact assessments</button></section>';Practice.welcome()}
+ if(w&&token&&p===0)el('article').insertAdjacentHTML('afterbegin',summaryPanel(w))
+ if(w&&token&&p===3)el('article').insertAdjacentHTML('beforeend',appendices(w))
+ if(w&&[0,3].includes(p)){
+ el('article').insertAdjacentHTML(p===3?'afterbegin':'beforeend',score(w)+(p===3?reportSummary(w):''))
+ const covered=a.filter(r=>r&&r.answer!==4&&r.ref).length,excluded=a.filter(r=>r?.answer===4).length
+ el('article').insertAdjacentHTML('afterbegin','<p class=note>'+covered+' evidence references · '+excluded+' exclusions · '+(total-done)+' unanswered. '+(w.framework==='ZW1'?'ZW1 draft · revision '+(w.revision||1)+' · Internal score only. Independent legal review pending. Additional topics: '+safe(w.flags.map(f=>flags[f]).join(', ')||'none'):'')+'</p>')
+}
+ if(p===0)el('article').insertAdjacentHTML('beforeend','<div class=row>'+(w?'<button id=rename>Edit review details</button><button id=remove>Delete review</button>':'')+(token&&local().length?'<button id=copy>Import local reviews ('+local().length+')</button>':'')+'</div>')
+ if(el('#rename'))el('#rename').onclick=()=>manage('rename')
+ if(el('#remove'))el('#remove').onclick=()=>manage('delete')
+ if(el('#copy'))el('#copy').onclick=()=>manage('import')
+ if(el('#start'))el('#start').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(!f.get('activity').trim()||(!f.get('existing')&&!f.get('org')?.trim()))return alert('Enter an organisation and activity.');let parent=reviews.find(w=>w.orgId===f.get('existing'));reviews.unshift({orgId:parent?.orgId||id32(),revision:f.get('scope')==='ZW1'?3:2,framework:f.get('scope'),flags:f.getAll('flag'),name:parent?.name||f.get('org').trim(),activity:f.get('activity').trim(),a:[]});current=0;if(!await persist())return;move(0)}
+ if(el('#question'))el('#question').onchange=e=>{
+ if(e.target.name!=='answer')return
+ const ref=e.target.form.elements.ref,excluded=e.target.value==='4'
+ if(excluded!==(ref.dataset.excluded==='1'||(ref.dataset.excluded==null&&a[step]?.answer===4))){
+ ref.value='';delete ref.dataset.link;ref.dataset.excluded=excluded?'1':'0'
+ if(excluded){if(el('#reviewFiles'))el('#reviewFiles').innerHTML='';ref.placeholder='Explain why this question is outside scope';ref.focus()}
+ else ref.placeholder='Evidence reference'
+ }
+ }
+ if(el('#question'))el('#question').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target);if(f.get('answer')==='4'&&!f.get('ref').trim())return alert('Explain why this does not apply in the reference field.');a[step]={...a[step],answer:+f.get('answer'),missing:false,attachment:f.get('answer')==='4'?null:e.target.elements.ref.dataset.link||(a[step]?.ref===f.get('ref')?a[step]?.attachment:null),ref:f.get('ref').trim()};if(!await persist())return;let n=questions.findIndex((_,i)=>!a[i]);if(n<0)show(2);else move(n)}
+ document.querySelectorAll('.plan').forEach(form=>form.onsubmit=async e=>{e.preventDefault();let f=new FormData(form);Object.assign(a[form.dataset.index],{owner:f.get('owner').trim(),due:f.get('due')});if(!await persist())return;form.querySelector('output').textContent='Saved ✓'})
+ window.scrollTo(0,0)
+}
+const clientId='76o6sqp56c8p0ui0tvnp2nlj24',endpoint='https://g7kqgdcdjl.execute-api.us-east-1.amazonaws.com/workspace'
+let token=sessionStorage.getItem('hunhu.id'),version=0,mail='',pending=false
+const local=()=>JSON.parse(localStorage.getItem(storeKey)||'[]')
+async function account(action,args){
+ const r=await fetch('https://cognito-idp.us-east-1.amazonaws.com/',{method:'POST',headers:{'Content-Type':'application/x-amz-json-1.1','X-Amz-Target':'AWSCognitoIdentityProviderService.'+action},body:JSON.stringify({ClientId:clientId,...args})})
+ const x=await r.json()
+ if(!r.ok)throw Error(x.message||'Check your email and password.')
+ return x
+}
+async function sync(save=false){
+ await renew();const r=await fetch(endpoint,{method:save?'PUT':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(save?{body:JSON.stringify({version,reviews})}:{})})
+ if(!r.ok)throw Error(r.status===400?'Check the saved fields, file links and workspace size.':r.status===409?'Another save changed this workspace. Reload before editing.':r.status===401?'Session expired. Sign in again.':'Unable to access this workspace. Please retry.')
+ const data=await r.json();version=data.version
+ if(!save)reviews=data.reviews
+ else if(el('header b + .row + .row b'))el('header b + .row + .row b').textContent='Cloud workspace · v'+version
+}
+async function renew(){
+ const refresh=sessionStorage.getItem('hunhu.refresh')
+ if(!refresh||!token)return
+ const exp=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).exp
+ if(exp*1000>Date.now()+90000)return
+ const data=await account('InitiateAuth',{AuthFlow:'REFRESH_TOKEN_AUTH',AuthParameters:{REFRESH_TOKEN:refresh}})
+ token=data.AuthenticationResult.IdToken
+ sessionStorage.setItem('hunhu.id',token)
+}
+function logout(){sessionStorage.removeItem('hunhu.refresh');sessionStorage.removeItem('hunhu.id');location.reload()}
+async function persist(){
+ if(!token){localStorage.setItem(storeKey,JSON.stringify(reviews));return true}
+ if(pending)return false
+ pending=true;document.querySelector('main').inert=true;el('aside').inert=true
+ try{await sync(true);return true}catch(e){alert('Change not confirmed. '+e.message);location.reload();return false}
+ finally{pending=false;document.querySelector('main').inert=false;el('aside').inert=false}
+}
+function login(mode=0){
+ const title=['Sign in','Create account','Verify email','Reset password','Choose new password'][mode]
+ el('article').innerHTML='<section style="max-width:560px;margin:auto"><small>Hunhu · Development</small><h1>'+title+'</h1><p>'+(mode===2||mode===4?'Enter the code sent to your email.':'Use your own email for a private workspace. Keep assessment details fictional during development.')+'</p><form id=login><label>Email<input name=email type=email required autocomplete=email value="'+safe(mail)+'"></label>'+([2,4].includes(mode)?'<label>Confirmation code<input name=code required autocomplete=one-time-code></label>':'')+([0,1,4].includes(mode)?'<label>Password<input name=pw required type=password autocomplete="'+(mode?'new':'current')+'"></label>'+(mode?'<p>Use 12 or more characters with upper and lower case letters, a number and a symbol.</p>':''):'')+'<p role=alert></p><button class=primary>'+title+'</button></form><button class=link onclick="login('+(mode?0:1)+')">'+(mode?'Back to sign in':'Create account')+'</button>'+(mode===0?'<button class=link onclick="login(3)">Forgot password?</button><button class=link onclick="login(2)">Verify code</button>':'')+(mode===2?'<button id=resend>Resend code</button>':'')+'</section>'
+ let form=el('#login'),msg=form.querySelector('[role=alert]')
+ if(el('#resend'))el('#resend').onclick=async()=>{try{await account('ResendConfirmationCode',{Username:form.elements.email.value.trim()});msg.textContent='Code requested.'}catch(e){msg.textContent=e.message}}
+ form.onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(form),Username=mail=f.get('email').trim(),Password=f.get('pw'),ConfirmationCode=f.get('code')?.trim()
+ form.querySelector('button').disabled=true;msg.textContent='Working…'
+ try{
+ if(mode===1){await account('SignUp',{Username,Password});return login(2)}
+ if(mode===2){await account('ConfirmSignUp',{Username,ConfirmationCode});return login()}
+ if(mode===3){await account('ForgotPassword',{Username});return login(4)}
+ if(mode===4){await account('ConfirmForgotPassword',{Username,ConfirmationCode,Password});return login()}
+ const auth=await account('InitiateAuth',{AuthFlow:'USER_PASSWORD_AUTH',AuthParameters:{USERNAME:Username,PASSWORD:Password}})
+ if(!auth.AuthenticationResult?.IdToken)throw Error('Sign-in incomplete.')
+ sessionStorage.setItem('hunhu.refresh',auth.AuthenticationResult.RefreshToken);sessionStorage.setItem('hunhu.id',auth.AuthenticationResult.IdToken);location.reload()
+ }catch(err){msg.textContent=err.message;form.querySelector('button').disabled=false}
+ }
+}
+async function manage(kind){
+ if(kind==='import'){if(!confirm('Copy all local reviews from this browser profile into your account? Only import your own fictional examples.'))return;if(local().some(x=>reviews.some(y=>x.name===y.name&&x.activity===y.activity))&&!confirm('Matching activities already exist. Importing will create separate copies. Continue?'))return;let ids=new Map();reviews.push(...local().map(w=>{let k=w.orgId||w.name;if(!ids.has(k))ids.set(k,id32());return {...w,orgId:ids.get(k)}}))}
+ if(kind==='rename'){let n=prompt('Organisation alias',reviews[current].name);if(!n?.trim()||n.length>55)return;let a=prompt('Activity',reviews[current].activity);if(!a?.trim()||a.length>70)return;orgRows(reviews[current]).forEach(w=>w.name=n.trim());reviews[current].activity=a.trim()}
+ if(kind==='delete'){if(token&&orgRows(reviews[current]).length===1){const [r,p]=await Promise.all([tool('riskList'),tool('piaList')]);if(r.rows.length||p.items.length)return alert('Keep at least one activity for a client with linked assessments.')}if(!confirm('Delete this review and its action plan from this workspace?'))return;reviews.splice(current,1);current=0}
+ if(await persist())show(0)
+}
+async function boot(){
+ if(token){el('article').textContent='Opening your private workspace…'
+ try{await sync()}catch(e){sessionStorage.removeItem('hunhu.id');token=null;reviews=local();show(0);login();el('[role=alert]').textContent=e.message;return}}
+ show(0)
+
+}
+boot()
+</script></html>
