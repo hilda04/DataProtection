@@ -162,7 +162,7 @@ async function home(){
  try{
  const {items}=await tool('piaList')
  if(!box.isConnected)return
- box.innerHTML='<small>Privacy by design</small><h1>Impact assessments</h1><div class=startMap><div><h2>Planning a new product or a change?</h2><p>Answer 12 questions to see who could be affected and what needs attention before launch.</p></div><button class=go id=newPIA>+ New assessment</button></div><p>Private to your account across your organisations. Save a draft, return to it later and print the decision record. Use fictional details only.</p>'+
+ box.innerHTML='<small>Privacy by design</small><h1>Impact assessments</h1><div class=startMap><div><h2>Planning a new product or a change?</h2><p>Answer 12 questions to see who could be affected and what needs attention before launch.</p></div><button class=go id=newPIA>+ New assessment</button></div><p>Showing '+safe(reviews[current]?.name||'independent records')+'. Save a draft, return to it later and print the decision record. Use fictional details only.</p>'+
  (items.length?'<label>Find an assessment<input type=search id=findPIA placeholder="Search organisation or proposal"></label><div id=piList></div>':section('How it works','<p>1. Describe the change and screen for privacy impacts.</p><p>2. Document the data journey, consultation, risks and safeguards.</p><p>3. Record the decisions, responsibilities and deadlines.</p>'))
  el('#newPIA').onclick=()=>openDraft(draft(),0)
  if(items.length){
@@ -197,6 +197,7 @@ function draw(x,i){
  box.innerHTML=lead()+(locked?'':'<div class=piNav>'+navHtml()+'</div>')+'<div id=piPage>'+(i===10?'':'<small>Step '+(nav.indexOf(i)+1)+' of '+nav.length+' · '+safe(d.name||'New assessment')+'</small><h1>'+steps[i]+'</h1>')+pageBody(d,i,x.meta)+'</div>'+
  (locked?'':'<div class=piActions>'+(i?jump(nav[nav.indexOf(i)-1],'Back'):'')+(i<10?'<button class=primary id=piNext>Save and continue →</button>':'')+'</div>')
  window.scrollTo(0,0)
+ if(el("#p_org")&&reviews[current])el("#p_org").readOnly=true
  const msg=s=>{if(box.isConnected&&el('#piMsg'))el('#piMsg').textContent=s}
  function mark(){x.dirty=true;msg('Unsaved changes')}
  async function save(state='Draft'){
